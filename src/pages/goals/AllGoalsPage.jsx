@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import { Icon } from '@iconify/react'
+import Button from '@/components/ui/Button'
 import Select from '@/components/ui/Select'
 import Table from '@/components/ui/Table'
 import IconButton from '@/components/ui/IconButton'
@@ -7,7 +9,9 @@ import { useListFilters } from '@/hooks/useListFilters'
 import EmployeeSearchSelect from '@/components/form/EmployeeSearchSelect'
 import { useAllGoals } from '@/hooks/useAllGoals'
 import { useAuth } from '@/store/useAuth'
-import { canDeleteGoal } from '@/lib/permissions'
+import { canDeleteGoal, canManageGoalFor } from '@/lib/permissions'
+import GoalFormModal from '@/pages/goals/components/GoalFormModal'
+import RecordActualModal from '@/pages/goals/components/RecordActualModal'
 import DeleteGoalModal from '@/pages/goals/components/DeleteGoalModal'
 import { goalColumns } from '@/pages/goals/utils/goalColumns'
 
@@ -27,15 +31,19 @@ const MONTH_OPTIONS = [
   ...MONTHS.map((name, i) => ({ value: String(i + 1), label: name })),
 ]
 
-// HR/Admin can't edit goals or record actuals; with goals.delete they can remove
-// any goal (e.g. one left by a manager who has gone).
+// HR/Admin create, edit and record actuals for any employee except themselves (their own
+// goals belong to their manager); with goals.delete they can remove any goal, their own included.
 const columns = goalColumns({ withEmployee: true })
 
 export default function AllGoalsPage() {
   const { filters, page, setFilter, setPage } = useListFilters({ employee: null, year: '', month: '' })
   const { employee, year, month } = filters
+  const [formTarget, setFormTarget] = useState(undefined) // undefined = closed, null = create, record = edit
+  const [actualTarget, setActualTarget] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const { user, can } = useAuth()
+  const canCreate = can('goals', 'create')
+  const hasRowActions = can('goals', 'edit') || can('goals', 'record_actual') || can('goals', 'delete')
 
   const params = useMemo(
     () => ({
@@ -54,6 +62,15 @@ export default function AllGoalsPage() {
 
   return (
     <div className="space-y-5">
+      {canCreate && (
+        <div className="flex justify-end">
+          <Button variant="primary" onClick={() => setFormTarget(null)}>
+            <Icon icon="lucide:plus" width={16} height={16} aria-hidden />
+            New Goal
+          </Button>
+        </div>
+      )}
+
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <FormField label="Employee">
           <EmployeeSearchSelect value={employee} onChange={(opt) => setFilter('employee', opt ?? null)} placeholder="Any employee" />
@@ -92,14 +109,35 @@ export default function AllGoalsPage() {
         emptyIcon="lucide:target"
         emptyMessage="No goals match these filters"
         rowActions={
-          can('goals', 'delete')
-            ? (goal) =>
-                canDeleteGoal(user, goal) && (
-                  <IconButton icon="lucide:trash-2" label="Delete goal" variant="ghost-danger" size="sm" onClick={() => setDeleteTarget(goal)} />
-                )
+          hasRowActions
+            ? (goal) => (
+                <>
+                  {canManageGoalFor(user, goal.employee, 'edit') && (
+                    <IconButton icon="lucide:pencil" label="Edit goal" variant="ghost" size="sm" onClick={() => setFormTarget(goal)} />
+                  )}
+                  {canManageGoalFor(user, goal.employee, 'record_actual') && (
+                    <IconButton
+                      icon="lucide:clipboard-check"
+                      label="Record actual"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setActualTarget(goal)}
+                    />
+                  )}
+                  {canDeleteGoal(user, goal) && (
+                    <IconButton icon="lucide:trash-2" label="Delete goal" variant="ghost-danger" size="sm" onClick={() => setDeleteTarget(goal)} />
+                  )}
+                </>
+              )
             : undefined
         }
       />
+
+      {formTarget !== undefined && (
+        <GoalFormModal key={formTarget?.id ?? 'new'} goal={formTarget} onClose={() => setFormTarget(undefined)} />
+      )}
+
+      {actualTarget && <RecordActualModal goal={actualTarget} onClose={() => setActualTarget(null)} />}
 
       {deleteTarget && (
         <DeleteGoalModal

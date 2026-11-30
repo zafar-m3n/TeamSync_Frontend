@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -7,7 +8,9 @@ import FormField from '@/components/form/FormField'
 import Input from '@/components/form/Input'
 import Button from '@/components/ui/Button'
 import { DateField } from '@/components/form/DatePicker'
+import EmployeeSearchSelect from '@/components/form/EmployeeSearchSelect'
 import { useMyTeam } from '@/hooks/useMyTeam'
+import { useAuth } from '@/store/useAuth'
 import { useCreateGoal } from '@/hooks/useCreateGoal'
 import { useUpdateGoal } from '@/hooks/useUpdateGoal'
 
@@ -32,8 +35,13 @@ export default function GoalFormModal({ goal, onClose }) {
   const isEdit = Boolean(goal)
   const mode = isEdit ? 'edit' : 'create'
 
-  const { data: team = [] } = useMyTeam()
+  // goals.view_all (HR/Admin) picks from every employee except themselves;
+  // managers pick from their direct reports.
+  const { user, can } = useAuth()
+  const pickAnyEmployee = can('goals', 'view_all')
+  const { data: team = [] } = useMyTeam({ enabled: mode === 'create' && !pickAnyEmployee })
   const teamOptions = team.map((e) => ({ value: e.id, label: e.fullName }))
+  const [employeeOption, setEmployeeOption] = useState(null)
 
   const createMutation = useCreateGoal()
   const updateMutation = useUpdateGoal()
@@ -115,15 +123,28 @@ export default function GoalFormModal({ goal, onClose }) {
             <Controller
               control={control}
               name="employeeId"
-              render={({ field }) => (
-                <Select
-                  options={teamOptions}
-                  placeholder="Select a direct report…"
-                  value={teamOptions.find((o) => o.value === field.value) ?? null}
-                  onChange={(opt) => field.onChange(opt?.value)}
-                  onBlur={field.onBlur}
-                />
-              )}
+              render={({ field }) =>
+                pickAnyEmployee ? (
+                  <EmployeeSearchSelect
+                    excludeId={user?.employeeId}
+                    placeholder="Search for an employee…"
+                    value={employeeOption}
+                    onChange={(opt) => {
+                      setEmployeeOption(opt ?? null)
+                      field.onChange(opt?.value)
+                    }}
+                    onBlur={field.onBlur}
+                  />
+                ) : (
+                  <Select
+                    options={teamOptions}
+                    placeholder="Select a direct report…"
+                    value={teamOptions.find((o) => o.value === field.value) ?? null}
+                    onChange={(opt) => field.onChange(opt?.value)}
+                    onBlur={field.onBlur}
+                  />
+                )
+              }
             />
           </FormField>
         )}

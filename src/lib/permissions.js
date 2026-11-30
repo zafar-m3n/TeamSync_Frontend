@@ -17,6 +17,16 @@ export const canAssignRole = (user, role) =>
 
 // A manager deletes goals of their current direct reports (matching the backend, where
 // every goal action follows the employee's current manager); goals.view_all deletes any.
+// Whether `user` may set/edit/record goals for an employee (mirrors the backend's
+// assertCanManageGoalFor): goals.view_all → anyone but yourself; otherwise only your
+// current direct reports. Pass the permission being exercised as `action`.
+export const canManageGoalFor = (user, employee, action) =>
+  hasPermission(user, 'goals', action) &&
+  employee != null &&
+  (hasPermission(user, 'goals', 'view_all')
+    ? employee.id !== user.employeeId
+    : user.employeeId != null && employee.managerId === user.employeeId)
+
 export const canDeleteGoal = (user, goal) =>
   hasPermission(user, 'goals', 'delete') &&
   (hasPermission(user, 'goals', 'view_all') ||
