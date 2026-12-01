@@ -8,6 +8,8 @@ import Sidebar from '@/components/layout/Sidebar'
 import Topbar from '@/components/layout/Topbar'
 import { useChatEvents } from '@/hooks/useChat'
 import ChatWidget from '@/components/chat/ChatWidget'
+import DesktopNotificationPrompt from '@/components/notifications/DesktopNotificationPrompt'
+import { useChatDesktopNotifications } from '@/hooks/useBrowserNotifications'
 
 export default function AppLayout() {
   const { user } = useAuth()
@@ -18,6 +20,7 @@ export default function AppLayout() {
 
   usePageEnter(mainRef, pathname)
   useChatEvents()
+  useChatDesktopNotifications()
 
   useEffect(() => {
     setMobileNavOpen(false)
@@ -57,6 +60,7 @@ export default function AppLayout() {
       <div className={clsx('transition-[padding] duration-(--duration-slow) ease-out', collapsed ? 'lg:pl-16' : 'lg:pl-64')}>
         <Topbar />
         <main id="main" ref={mainRef} tabIndex={-1} className="mx-auto max-w-[1600px] px-4 py-6 focus:outline-none sm:px-6 lg:px-8">
+          <DesktopNotificationPrompt />
           <Outlet />
         </main>
       </div>

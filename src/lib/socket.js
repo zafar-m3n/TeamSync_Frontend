@@ -15,6 +15,7 @@ let socket = null
 let usedToken = null
 let checkSession = null
 let checkTimer = null
+let viewingConversationId = null
 
 // The server dropped us or refused the token. If another tab (or this one) has since
 // stored a new token, reconnect with it; otherwise let the app verify the session,
@@ -40,6 +41,8 @@ function getSocket() {
     socket.on('disconnect', (reason) => {
       if (reason === 'io server disconnect') onSessionLost()
     })
+    // The server forgets per-socket state on reconnect, so tell it again what is open.
+    socket.on('connect', () => socket.emit('chat:viewing', { conversationId: viewingConversationId }))
     socket.on('connect_error', (err) => {
       if (AUTH_ERRORS.has(err.data?.code)) onSessionLost()
     })
@@ -61,6 +64,15 @@ export function stopSocket() {
   checkSession = null
   clearTimeout(checkTimer)
   socket?.disconnect()
+}
+
+// The conversation open in a visible thread in this tab (null for none). The server skips
+// bell items for it and marks its new messages read.
+export function setChatViewing(conversationId) {
+  if (viewingConversationId === conversationId) return
+  viewingConversationId = conversationId
+  const s = getSocket()
+  if (s.connected) s.emit('chat:viewing', { conversationId })
 }
 
 // Subscriptions live on the single socket, so they survive reconnects.

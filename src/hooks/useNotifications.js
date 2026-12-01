@@ -72,12 +72,18 @@ export function useNotificationEvents() {
   useEffect(() => {
     const offNew = onSocketEvent('notification:new', (row) => applyPushed(qc, row, true))
     const offUpdated = onSocketEvent('notification:updated', (row) => applyPushed(qc, row, false))
+    // A grouped item was read or removed server-side (e.g. a chat was read): reload.
+    const reload = () => qc.invalidateQueries({ queryKey: notificationKeys.all })
+    const offRead = onSocketEvent('notification:read', reload)
+    const offRemoved = onSocketEvent('notification:removed', reload)
     // Anything pushed while disconnected was missed: reload on every (re)connect.
     const offConnect = onSocketEvent('connect', () => qc.invalidateQueries({ queryKey: notificationKeys.all }))
     return () => {
       offNew()
       offUpdated()
       offConnect()
+      offRead()
+      offRemoved()
     }
   }, [qc])
 }

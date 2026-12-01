@@ -12,6 +12,7 @@ import { formatDayLabel, formatMessageTime, isNewDay } from '@/components/chat/c
 import { useConversation, useDeleteMessage, useMarkConversationRead, useMessages } from '@/hooks/useChat'
 import { useDocumentVisible } from '@/hooks/useDocumentVisible'
 import { useAuth } from '@/store/useAuth'
+import { setChatViewing } from '@/lib/socket'
 
 const LOAD_MORE_AT = 80
 const NEAR_BOTTOM = 120
@@ -107,6 +108,13 @@ export default function ChatThread({ conversationId, onBack, backClassName, comp
     nearBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM
     if (el.scrollTop < LOAD_MORE_AT) loadOlder()
   }
+
+  // Tell the server what is open, so it skips bell items and marks new messages read.
+  const viewingId = conversation && visible ? conversation.id : null
+  useEffect(() => {
+    setChatViewing(viewingId)
+    return () => setChatViewing(null)
+  }, [viewingId])
 
   // Reading happens while the thread is on screen in a visible tab.
   useEffect(() => {
