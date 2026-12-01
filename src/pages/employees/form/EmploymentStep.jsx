@@ -7,7 +7,15 @@ import EmployeeSearchSelect from '@/components/form/EmployeeSearchSelect'
 import { isLeaving } from '@/pages/employees/utils/employmentStatus'
 import { EMPLOYMENT_OPTIONS, STATUS_OPTIONS } from '@/pages/employees/form/employeeFormSchema'
 
-export default function EmploymentStep({ form, departmentOptions, manager, onManagerChange }) {
+// shiftOptions is null when the user can't assign shifts; the field is then hidden.
+export default function EmploymentStep({
+  form,
+  departmentOptions,
+  shiftOptions,
+  shiftsLoading,
+  manager,
+  onManagerChange,
+}) {
   const {
     register,
     control,
@@ -38,6 +46,25 @@ export default function EmploymentStep({ form, departmentOptions, manager, onMan
             )}
           />
         </FormField>
+        {shiftOptions && (
+          <FormField label="Shift" error={errors.shiftId?.message}>
+            <Controller
+              control={control}
+              name="shiftId"
+              render={({ field }) => (
+                <Select
+                  isClearable
+                  isLoading={shiftsLoading}
+                  options={shiftOptions}
+                  placeholder="Select a shift…"
+                  value={shiftOptions.find((o) => o.value === field.value) ?? null}
+                  onChange={(opt) => field.onChange(opt?.value ?? null)}
+                  onBlur={field.onBlur}
+                />
+              )}
+            />
+          </FormField>
+        )}
         <FormField label="Designation" error={errors.designation?.message}>
           <Input placeholder="Enter job title" {...register('designation')} />
         </FormField>

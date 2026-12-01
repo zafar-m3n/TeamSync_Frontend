@@ -13,6 +13,7 @@ import { canAssignRole } from '@/lib/permissions'
 import { toast } from '@/hooks/useToast'
 import { useRoles } from '@/hooks/useRoles'
 import { useDepartments } from '@/hooks/useDepartments'
+import { useShifts, shiftOption } from '@/hooks/useShifts'
 import { useCreateEmployee } from '@/hooks/useEmployees'
 import { useEmployee, useUpdateEmployee } from '@/hooks/useEmployee'
 import ContactFields from '@/pages/employees/components/ContactFields'
@@ -34,8 +35,9 @@ import WizardFooter from '@/pages/employees/form/WizardFooter'
 export default function EmployeeFormPage({ mode }) {
   const { employeeId } = useParams()
   const navigate = useNavigate()
-  const { user } = useAuth()
+  const { user, can } = useAuth()
   const isEdit = mode === 'edit'
+  const canAssignShift = can('shifts', 'assign')
 
   const { data: employee, isLoading: loadingEmployee, isError: employeeError } =
     useEmployee(isEdit ? employeeId : undefined)
@@ -43,6 +45,7 @@ export default function EmployeeFormPage({ mode }) {
   const { data: roles = [] } = useRoles()
   const { data: deptData } = useDepartments({ page: 1, limit: 200 })
   const departments = deptData?.rows ?? []
+  const { data: shifts = [], isLoading: shiftsLoading } = useShifts({ enabled: canAssignShift })
 
   const createMutation = useCreateEmployee()
   const updateMutation = useUpdateEmployee()
@@ -92,13 +95,14 @@ export default function EmployeeFormPage({ mode }) {
     .filter((r) => r.id === currentRole?.id || canAssignRole(user, r))
     .map((r) => ({ value: r.id, label: r.name }))
   const departmentOptions = departments.map((d) => ({ value: d.id, label: d.name }))
+  const shiftOptions = canAssignShift ? shifts.map(shiftOption) : null
 
   const onSubmit = (values) => {
     // Hard safety net: the form can never actually submit from a non-final step,
     // no matter what triggers the submit event.
     if (currentStep !== TOTAL_STEPS) return
 
-    const payload = buildPayload(values, { mode, dirtyFields })
+    const payload = buildPayload(values, { mode, dirtyFields, canAssignShift })
 
     const onError = (error) => {
       if (error?.code === 'EMAIL_TAKEN') {
@@ -198,6 +202,8 @@ export default function EmployeeFormPage({ mode }) {
               <EmploymentStep
                 form={form}
                 departmentOptions={departmentOptions}
+                shiftOptions={shiftOptions}
+                shiftsLoading={shiftsLoading}
                 manager={manager}
                 onManagerChange={(option) => setManagerPick({ source: employee, option })}
               />

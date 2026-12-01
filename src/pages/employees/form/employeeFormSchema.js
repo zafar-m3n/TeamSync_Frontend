@@ -70,6 +70,7 @@ export function buildSchema(mode) {
     gender: optionalStr,
     phone: optionalStr,
     departmentId: z.number().int().positive().nullable().optional(),
+    shiftId: z.number().int().positive().nullable().optional(),
     designation: optionalStr,
     dateOfJoining: optionalStr,
     employmentType: optionalStr,
@@ -94,7 +95,7 @@ export function stepFields(mode) {
       mode === 'create'
         ? ['email', 'initialPassword', 'roleId', 'fullName', 'employeeCode', 'dob', 'gender', 'phone']
         : ['email', 'roleId', 'fullName', 'employeeCode', 'dob', 'gender', 'phone'],
-    2: ['departmentId', 'designation', 'dateOfJoining', 'employmentType', 'employmentStatus', 'terminationDate', 'managerId'],
+    2: ['departmentId', 'shiftId', 'designation', 'dateOfJoining', 'employmentType', 'employmentStatus', 'terminationDate', 'managerId'],
     3: CONTACT_KEYS.map((k) => `contact.${k}`),
     4: BANKING_KEYS.map((k) => `banking.${k}`),
   }
@@ -113,6 +114,7 @@ export function emptyFormValues(mode) {
     gender: '',
     phone: '',
     departmentId: null,
+    shiftId: null,
     designation: '',
     dateOfJoining: '',
     employmentType: '',
@@ -138,6 +140,7 @@ export function toFormValues(emp) {
     gender: emp.gender ?? '',
     phone: emp.phone ?? '',
     departmentId: emp.department?.id ?? emp.departmentId ?? null,
+    shiftId: emp.shift?.id ?? emp.shiftId ?? null,
     designation: emp.designation ?? '',
     dateOfJoining: (emp.dateOfJoining ?? '').slice(0, 10),
     employmentType: emp.employmentType ?? '',
@@ -172,7 +175,15 @@ function clearedFields(values, dirty, keys) {
   return out
 }
 
-export function buildPayload(values, { mode, dirtyFields }) {
+// The backend rejects shiftId without shifts.assign, so it is only sent with that
+// permission: on create when picked, on edit only when changed (null clears it).
+function shiftField(values, { mode, dirtyFields, canAssignShift }) {
+  if (!canAssignShift) return {}
+  if (mode === 'edit') return dirtyFields?.shiftId ? { shiftId: values.shiftId ?? null } : {}
+  return values.shiftId ? { shiftId: values.shiftId } : {}
+}
+
+export function buildPayload(values, { mode, dirtyFields, canAssignShift = false }) {
   const payload = cleanObject({
     email: values.email,
     ...(mode === 'create' ? { initialPassword: values.initialPassword } : {}),
@@ -189,6 +200,7 @@ export function buildPayload(values, { mode, dirtyFields }) {
     employmentStatus: values.employmentStatus,
     managerId: values.managerId ?? undefined,
   })
+  Object.assign(payload, shiftField(values, { mode, dirtyFields, canAssignShift }))
   // Always explicit: null tells the backend a non-leaving status has no date.
   payload.terminationDate = isLeaving(values.employmentStatus) ? values.terminationDate : null
   const contact = cleanObject(values.contact)
