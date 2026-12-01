@@ -8,13 +8,19 @@ import EmployeeFilters from '@/pages/employees/list/EmployeeFilters'
 import EmployeeTable from '@/pages/employees/list/EmployeeTable'
 import DeleteEmployeeDialog from '@/pages/employees/list/DeleteEmployeeDialog'
 import TeamList from '@/pages/employees/list/TeamList'
+import SelectionBar from '@/pages/employees/list/SelectionBar'
+import { useEmployeeSelection } from '@/pages/employees/list/useEmployeeSelection'
+import AssignShiftDialog from '@/pages/departments-shifts/components/AssignShiftDialog'
 
 function AllList() {
   const navigate = useNavigate()
   const { user, can } = useAuth()
   const canDelete = can('employees', 'delete')
+  const canAssignShift = can('shifts', 'assign')
   const [deleteTarget, setDeleteTarget] = useState(null)
+  const [assigning, setAssigning] = useState(false)
   const filters = useEmployeeListFilters()
+  const selection = useEmployeeSelection(JSON.stringify({ ...filters.params, page: null }))
 
   // Omit delete entirely (never a disabled button) when it can't apply: no
   // permission, this is the current user's own employee record, or the target
@@ -30,6 +36,10 @@ function AllList() {
     <div className="space-y-5">
       <EmployeeFilters filters={filters} onNew={() => navigate('new')} />
 
+      {canAssignShift && selection.count > 0 && (
+        <SelectionBar count={selection.count} onClear={selection.clear} onAssignShift={() => setAssigning(true)} />
+      )}
+
       <EmployeeTable
         rows={data?.rows ?? []}
         meta={data?.meta}
@@ -40,9 +50,18 @@ function AllList() {
         onRetry={() => refetch()}
         navigate={navigate}
         deleteHandlerFor={deleteHandlerFor}
+        selection={canAssignShift ? selection : null}
       />
 
       <DeleteEmployeeDialog employee={deleteTarget} onClose={() => setDeleteTarget(null)} />
+
+      {assigning && (
+        <AssignShiftDialog
+          initialEmployees={selection.options}
+          onClose={() => setAssigning(false)}
+          onAssigned={selection.clear}
+        />
+      )}
     </div>
   )
 }

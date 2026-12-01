@@ -3,6 +3,7 @@ import Table from '@/components/ui/Table'
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
 import Avatar from '@/components/ui/Avatar'
+import Checkbox from '@/components/ui/Checkbox'
 import Pagination from '@/components/ui/Pagination'
 import EmploymentStatusBadge from '@/pages/employees/components/EmploymentStatusBadge'
 import { MobileCard, MobileListState, NameCell, RowActions } from '@/pages/employees/list/EmployeeListParts'
@@ -10,8 +11,39 @@ import { LIMIT, allColumns } from '@/pages/employees/list/employeeListConfig'
 
 const EMPTY_MESSAGE = 'No employees yet — add your first employee'
 
+// Row checkbox; clicks stay off the row, which opens the employee.
+function SelectBox({ selection, emp }) {
+  return (
+    <span onClick={(e) => e.stopPropagation()} className="inline-flex">
+      <Checkbox
+        checked={selection.isSelected(emp.id)}
+        onChange={() => selection.toggle(emp)}
+        aria-label={`Select ${emp.fullName}`}
+      />
+    </span>
+  )
+}
+
 // Table on desktop, cards on mobile. deleteHandlerFor(emp) returns a handler or null.
-export default function EmployeeTable({ rows, meta, onPageChange, isLoading, isFetching, error, onRetry, navigate, deleteHandlerFor }) {
+// `selection` (optional) adds row checkboxes; the header box covers the current page.
+export default function EmployeeTable({ rows, meta, onPageChange, isLoading, isFetching, error, onRetry, navigate, deleteHandlerFor, selection }) {
+  const columns = selection
+    ? [
+        {
+          key: 'select',
+          headerClassName: 'w-10',
+          header: (
+            <Checkbox
+              checked={selection.allSelected(rows)}
+              onChange={() => selection.togglePage(rows)}
+              disabled={rows.length === 0}
+              aria-label="Select everyone on this page"
+            />
+          ),
+        },
+        ...allColumns,
+      ]
+    : allColumns
   const newButton = (
     <Button variant="primary" size="sm" onClick={() => navigate('new')}>
       <Icon icon="lucide:plus" width="14" height="14" aria-hidden />
@@ -24,7 +56,7 @@ export default function EmployeeTable({ rows, meta, onPageChange, isLoading, isF
       <div className="hidden md:block">
         <Table
           caption="Employees"
-          columns={allColumns}
+          columns={columns}
           rows={rows}
           isLoading={isLoading}
           isFetching={isFetching}
@@ -42,6 +74,11 @@ export default function EmployeeTable({ rows, meta, onPageChange, isLoading, isF
               onClick={() => navigate(String(emp.id))}
               className="cursor-pointer border-b border-line transition-colors duration-(--duration-fast) last:border-0 hover:bg-surface-subtle"
             >
+              {selection && (
+                <td className="py-2.5 pl-4 pr-0">
+                  <SelectBox selection={selection} emp={emp} />
+                </td>
+              )}
               <td className="px-4 py-2.5">
                 <NameCell name={emp.fullName} />
               </td>
@@ -79,6 +116,7 @@ export default function EmployeeTable({ rows, meta, onPageChange, isLoading, isF
             <MobileCard key={emp.id} onOpen={() => navigate(String(emp.id))}>
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
+                  {selection && <SelectBox selection={selection} emp={emp} />}
                   <Avatar name={emp.fullName} size="md" />
                   <div className="min-w-0">
                     <p className="truncate font-medium text-fg">{emp.fullName ?? '—'}</p>

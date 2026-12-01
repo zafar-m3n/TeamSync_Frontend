@@ -8,6 +8,8 @@ import IconButton from '@/components/ui/IconButton'
 import { useShifts } from '@/hooks/useShifts'
 import { useDeleteShift } from '@/hooks/useShift'
 import ShiftFormModal from '@/pages/departments-shifts/components/ShiftFormModal'
+import AssignShiftDialog from '@/pages/departments-shifts/components/AssignShiftDialog'
+import { useAuth } from '@/store/useAuth'
 
 const DAY_ORDER = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
@@ -56,6 +58,8 @@ export default function ShiftsTab() {
   const { data: shifts, isLoading, isError, error, refetch } = useShifts()
   const [formTarget, setFormTarget] = useState(undefined) // undefined = closed, null = create, record = edit
   const [deleteTarget, setDeleteTarget] = useState(null)
+  const [assignTarget, setAssignTarget] = useState(null)
+  const canAssign = useAuth().can('shifts', 'assign')
   // Keeps the name on screen while the delete dialog animates out.
   const [shownDelete, setShownDelete] = useState(null)
   if (deleteTarget && deleteTarget !== shownDelete) setShownDelete(deleteTarget)
@@ -85,6 +89,9 @@ export default function ShiftsTab() {
         emptyAction={newButton('sm')}
         rowActions={(shift) => (
           <>
+            {canAssign && (
+              <IconButton icon="lucide:user-plus" label={`Assign ${shift.name}`} variant="ghost" size="sm" onClick={() => setAssignTarget(shift)} />
+            )}
             <IconButton icon="lucide:pencil" label="Edit shift" variant="ghost" size="sm" onClick={() => setFormTarget(shift)} />
             <IconButton icon="lucide:trash-2" label="Delete shift" variant="ghost-danger" size="sm" onClick={() => setDeleteTarget(shift)} />
           </>
@@ -94,6 +101,8 @@ export default function ShiftsTab() {
       {formTarget !== undefined && (
         <ShiftFormModal key={formTarget?.id ?? 'new'} shift={formTarget} onClose={() => setFormTarget(undefined)} />
       )}
+
+      {assignTarget && <AssignShiftDialog key={assignTarget.id} shift={assignTarget} onClose={() => setAssignTarget(null)} />}
 
       <ConfirmDialog
         isOpen={Boolean(deleteTarget)}
