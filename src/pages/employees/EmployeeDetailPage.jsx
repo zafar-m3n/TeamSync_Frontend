@@ -6,10 +6,12 @@ import ErrorState from '@/components/ui/ErrorState'
 import { describeError } from '@/lib/errors'
 import EmployeeDetailView from '@/pages/employees/components/EmployeeDetailView'
 import EmployeeDetailSkeleton from '@/pages/employees/components/EmployeeDetailSkeleton'
+import EmployeeLeaveBalances from '@/pages/employees/components/EmployeeLeaveBalances'
+import { canViewLeaveBalance } from '@/pages/employees/utils/leaveBalanceAccess'
 
 export default function EmployeeDetailPage() {
   const { employeeId } = useParams()
-  const { can } = useAuth()
+  const { user, can } = useAuth()
   const { data, isLoading, isError, error, refetch, isRefetching } = useEmployee(employeeId)
 
   const canEdit = can('employees', 'edit')
@@ -29,5 +31,15 @@ export default function EmployeeDetailPage() {
     )
   }
 
-  return <EmployeeDetailView data={data} canEdit={canEdit} editHref={editHref} />
+  const isLimited = !Array.isArray(data?.documents)
+  const showBalances = canViewLeaveBalance(user, can, data, isLimited)
+
+  return (
+    <EmployeeDetailView
+      data={data}
+      canEdit={canEdit}
+      editHref={editHref}
+      extra={showBalances && <EmployeeLeaveBalances employeeId={data.id} />}
+    />
+  )
 }

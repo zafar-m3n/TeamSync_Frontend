@@ -97,7 +97,8 @@ const TABS = [
 
 const TABS_ID = 'employee-detail'
 
-export default function EmployeeDetailView({ data, canEdit, editHref, heading }) {
+// `extra` renders below the details (e.g. the leave balances section).
+export default function EmployeeDetailView({ data, canEdit, editHref, heading, extra }) {
   // The view_team response is the limited {id, fullName, department, designation}
   // shape and omits `documents`; the full view_all/view_own shape includes it.
   // Detect on the payload, never on the current user's role or the route taken.
@@ -115,7 +116,7 @@ export default function EmployeeDetailView({ data, canEdit, editHref, heading })
 
   if (!isFull) {
     return (
-      <div className="mx-auto max-w-xl">
+      <div className="mx-auto max-w-xl space-y-5">
         <Card padding="none">
           <div className="flex items-center gap-4 border-b border-line px-5 py-5">
             <Avatar name={data?.fullName} size="lg" />
@@ -127,6 +128,7 @@ export default function EmployeeDetailView({ data, canEdit, editHref, heading })
             <Field label="Designation" value={data?.designation} />
           </dl>
         </Card>
+        {extra}
       </div>
     )
   }
@@ -247,6 +249,8 @@ export default function EmployeeDetailView({ data, canEdit, editHref, heading })
             )}
           </div>
         </TabPanel>
+
+        {extra}
       </div>
 
       <DeleteEmployeeDialog
