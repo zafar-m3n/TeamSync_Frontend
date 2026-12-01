@@ -210,7 +210,7 @@ export const moduleRoutes = [
   {
     path: 'manage-training',
     navGroup: 'growth',
-    anyOf: ['training.upload', 'training.assign', 'training.view_own_uploads'],
+    anyOf: ['training.view_own_uploads'],
     element: <ManageTrainingPage />,
     navLabel: 'Manage Training',
     navIcon: 'lucide:folder-cog',

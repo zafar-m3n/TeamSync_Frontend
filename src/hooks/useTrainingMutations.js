@@ -4,7 +4,7 @@ import {
   deleteTrainingDocument,
 } from '@/services/trainingDocumentService'
 import {
-  createAssignment,
+  bulkAssign,
   removeAssignment,
 } from '@/services/trainingAssignmentService'
 import { toast } from '@/hooks/useToast'
@@ -33,13 +33,31 @@ export function useDeleteTrainingDocument() {
   })
 }
 
-export function useCreateAssignment() {
+const MAX_NAMES = 5
+
+const listNames = (skipped) => {
+  const names = skipped.slice(0, MAX_NAMES).map((s) => s.name)
+  const more = skipped.length - names.length
+  return more > 0 ? `${names.join(', ')} +${more} more` : names.join(', ')
+}
+
+const announceBulkAssign = ({ created, skipped }) => {
+  if (!skipped.length) {
+    toast.success(`Assigned to ${created}`)
+  } else if (!created) {
+    toast.warning(`All already had it: ${listNames(skipped)}`)
+  } else {
+    toast.success(`Assigned to ${created} · ${skipped.length} already had it: ${listNames(skipped)}`)
+  }
+}
+
+export function useBulkAssign() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (data) => createAssignment(data),
-    onSuccess: () => {
+    mutationFn: (data) => bulkAssign(data),
+    onSuccess: (res) => {
       qc.invalidateQueries({ queryKey: ['training'] })
-      toast.success('Training assigned')
+      announceBulkAssign(res.data)
     },
     onError: (error) => toast.error(error.message),
   })
