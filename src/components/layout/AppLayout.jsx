@@ -7,6 +7,7 @@ import { usePageEnter } from '@/hooks/useMotion'
 import Sidebar from '@/components/layout/Sidebar'
 import Topbar from '@/components/layout/Topbar'
 import { useChatEvents } from '@/hooks/useChat'
+import ChatWidget from '@/components/chat/ChatWidget'
 
 export default function AppLayout() {
   const { user } = useAuth()
@@ -59,6 +60,7 @@ export default function AppLayout() {
           <Outlet />
         </main>
       </div>
+      {pathname !== '/messages' && <ChatWidget />}
     </div>
   )
 }
