@@ -25,6 +25,7 @@ const columns = [
     className: 'text-fg-muted',
     render: (lt) => lt.description || <span className="text-fg-subtle">—</span>,
   },
+  { key: 'defaultDays', header: 'Default days / year', align: 'right', className: 'tabular-nums' },
 ]
 
 const schema = z.object({
@@ -33,6 +34,11 @@ const schema = z.object({
     .min(1, 'Name is required')
     .max(100, 'Name must be 100 characters or fewer'),
   description: z.string().trim().optional(),
+  defaultDays: z.coerce
+    .number()
+    .min(0, 'Cannot be negative')
+    .max(365, 'Must be 365 or fewer')
+    .refine((n) => Number.isInteger(n * 2), 'Use whole or half days, e.g. 10 or 10.5'),
 })
 
 function LeaveTypeFormModal({ leaveType, onClose }) {
@@ -50,12 +56,14 @@ function LeaveTypeFormModal({ leaveType, onClose }) {
     defaultValues: {
       name: leaveType?.name ?? '',
       description: leaveType?.description ?? '',
+      defaultDays: leaveType?.defaultDays ?? 0,
     },
   })
 
   const onSubmit = (values) => {
     const payload = {
       name: values.name,
+      defaultDays: values.defaultDays,
       ...(values.description ? { description: values.description } : {}),
     }
     if (isEdit) {
@@ -94,6 +102,14 @@ function LeaveTypeFormModal({ leaveType, onClose }) {
       >
         <FormField label="Name" required error={errors.name?.message}>
           <Input autoFocus placeholder="Enter leave type name" {...register('name')} />
+        </FormField>
+        <FormField
+          label="Default days per year"
+          required
+          hint="Pro-rated for people who join mid-year."
+          error={errors.defaultDays?.message}
+        >
+          <Input type="number" min="0" max="365" step="0.5" {...register('defaultDays')} />
         </FormField>
         <FormField label="Description" error={errors.description?.message}>
           <Input
