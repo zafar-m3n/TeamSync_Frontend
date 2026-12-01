@@ -8,6 +8,7 @@ import { selectSetMobileNavOpen, useLayoutStore } from '@/store/ui/layoutStore'
 import Menu from '@/components/ui/Menu'
 import ClockStatusPill from '@/components/layout/ClockStatusPill'
 import ThemeToggle from '@/components/layout/ThemeToggle'
+import NotificationBell from '@/components/notifications/NotificationBell'
 
 function getInitials(source) {
   const parts = String(source || '')
@@ -83,6 +84,7 @@ export default function Topbar() {
       <div className="flex shrink-0 items-center gap-2">
         <ClockStatusPill enabled={showClock} to={clockLink} />
         <ThemeToggle />
+        <NotificationBell />
         <Menu
           label="Account menu"
           items={menuItems}

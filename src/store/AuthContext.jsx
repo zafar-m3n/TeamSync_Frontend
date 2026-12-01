@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import api from '@/lib/axios'
 import * as token from '@/lib/token'
 import { onUnauthorized } from '@/lib/sessionEvents'
+import { startSocket, stopSocket } from '@/lib/socket'
 import { hasPermission } from '@/lib/permissions'
 import { toast } from '@/hooks/useToast'
 import Skeleton from '@/components/ui/Skeleton'
@@ -25,6 +26,12 @@ function readStoredUser() {
   return token.getUser()
 }
 
+// Called when the server drops this tab's socket. A 401 here ends the session through
+// the axios interceptor; success means the session is fine, so reconnect.
+function checkSocketSession() {
+  api.get('/auth/me').then(() => startSocket(checkSocketSession), () => {})
+}
+
 export function AuthProvider({ children }) {
   const queryClient = useQueryClient()
   const [storedUser, setUser] = useState(readStoredUser)
@@ -34,6 +41,7 @@ export function AuthProvider({ children }) {
   // `broadcast: false` is for cross-tab logout, where the other tab already cleared storage.
   const endSession = useCallback(
     ({ message, broadcast = true } = {}) => {
+      stopSocket()
       token.clearAutoLogoutTimer()
       if (broadcast) token.clearSession()
       queryClient.clear()
@@ -55,6 +63,14 @@ export function AuthProvider({ children }) {
       stopUnauthorized()
     }
   }, [endSession, expireSession])
+
+  // Real-time connection for the signed-in user.
+  const signedInId = storedUser?.id
+  useEffect(() => {
+    if (!signedInId) return undefined
+    startSocket(checkSocketSession)
+    return stopSocket
+  }, [signedInId])
 
   // Refreshes the stored user (and its permissions) from the server on load.
   const me = useQuery({
@@ -96,6 +112,7 @@ export function AuthProvider({ children }) {
     (jwt) => {
       token.setToken(jwt)
       token.scheduleAutoLogout(expireSession)
+      startSocket(checkSocketSession)
     },
     [expireSession],
   )

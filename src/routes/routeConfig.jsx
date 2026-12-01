@@ -19,6 +19,7 @@ import MyTrainingPage from '@/pages/training/MyTrainingPage'
 import ManageTrainingPage from '@/pages/training/ManageTrainingPage'
 import TrainingPage from '@/pages/training/TrainingPage'
 import HolidaysPage from '@/pages/holidays/HolidaysPage'
+import NotificationsPage from '@/pages/notifications/NotificationsPage'
 import { hasAnyPermission } from '@/lib/permissions'
 
 // `anyOf`: the user needs at least one of these permissions.
@@ -230,6 +231,12 @@ export const moduleRoutes = [
     title: 'My Profile',
     anyOf: ['employees.view_own'],
     element: <MyProfilePage />,
+  },
+  {
+    // Every signed-in user, any role: reached from the Topbar bell, not the sidebar.
+    path: 'notifications',
+    title: 'Notifications',
+    element: <NotificationsPage />,
   },
 ]
 
