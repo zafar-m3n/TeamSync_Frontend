@@ -6,6 +6,7 @@ import { selectSetMobileNavOpen, selectSidebarCollapsed, useLayoutStore } from '
 import { usePageEnter } from '@/hooks/useMotion'
 import Sidebar from '@/components/layout/Sidebar'
 import Topbar from '@/components/layout/Topbar'
+import { useChatEvents } from '@/hooks/useChat'
 
 export default function AppLayout() {
   const { user } = useAuth()
@@ -15,6 +16,7 @@ export default function AppLayout() {
   const mainRef = useRef(null)
 
   usePageEnter(mainRef, pathname)
+  useChatEvents()
 
   useEffect(() => {
     setMobileNavOpen(false)

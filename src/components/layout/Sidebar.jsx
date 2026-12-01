@@ -104,6 +104,7 @@ function NavSections({ sections, collapsed = false, onNavigate }) {
                           className={clsx('shrink-0', isActive ? 'text-ink-active' : 'opacity-80 group-hover:opacity-100')}
                         />
                         <span className={clsx('truncate', collapsed && 'sr-only')}>{item.label}</span>
+                        {item.Badge && <item.Badge collapsed={collapsed} />}
                       </>
                     )}
                   </NavLink>

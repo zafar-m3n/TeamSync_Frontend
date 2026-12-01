@@ -20,6 +20,8 @@ import ManageTrainingPage from '@/pages/training/ManageTrainingPage'
 import TrainingPage from '@/pages/training/TrainingPage'
 import HolidaysPage from '@/pages/holidays/HolidaysPage'
 import NotificationsPage from '@/pages/notifications/NotificationsPage'
+import MessagesPage from '@/pages/messages/MessagesPage'
+import ChatNavBadge from '@/components/chat/ChatNavBadge'
 import { hasAnyPermission } from '@/lib/permissions'
 
 // `anyOf`: the user needs at least one of these permissions.
@@ -31,6 +33,15 @@ export const moduleRoutes = [
     navLabel: 'Dashboard',
     navIcon: 'lucide:layout-dashboard',
     navOrder: 0,
+  },
+  {
+    // Every signed-in user, any role (Admin may have no employee profile).
+    path: 'messages',
+    element: <MessagesPage />,
+    navLabel: 'Messages',
+    navIcon: 'lucide:message-square',
+    navBadge: ChatNavBadge,
+    navOrder: 0.5,
   },
   {
     path: 'departments-shifts',
@@ -260,6 +271,7 @@ export function buildNavItems(routes, user) {
       label: SIDEBAR_LABEL_OVERRIDES[r.navLabel] ?? r.navLabel,
       icon: r.navIcon,
       group: r.navGroup ?? null,
+      Badge: r.navBadge ?? null,
     }))
 }
 
