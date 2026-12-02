@@ -2,11 +2,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { clockIn, clockOut, getMyClockStatus } from '@/services/attendanceService'
 import { toast } from '@/hooks/useToast'
 
-export function useClockStatus(enabled = true) {
+export function useClockStatus(enabled = true, { refetchInterval } = {}) {
   return useQuery({
     queryKey: ['attendance', 'me', 'today'],
     queryFn: getMyClockStatus,
     enabled,
+    refetchInterval,
     retry: false,
     select: (res) => res.data,
   })

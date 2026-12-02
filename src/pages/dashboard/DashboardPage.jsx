@@ -6,8 +6,19 @@ import EmployeeDashboardView from '@/pages/dashboard/components/EmployeeDashboar
 import ManagerDashboardView from '@/pages/dashboard/components/ManagerDashboardView'
 import AdminDashboardView from '@/pages/dashboard/components/AdminDashboardView'
 import { DashboardSkeleton } from '@/pages/dashboard/components/DashboardParts'
+import ClockInReminder from '@/pages/dashboard/components/ClockInReminder'
 
+// The clock-in reminder sits above every layout; it only ever shows for people who clock in.
 export default function DashboardPage() {
+  return (
+    <>
+      <ClockInReminder />
+      <DashboardContent />
+    </>
+  )
+}
+
+function DashboardContent() {
   const { data, isLoading, isError, error, refetch, isFetching } = useDashboard()
 
   if (isLoading) return <DashboardSkeleton />
