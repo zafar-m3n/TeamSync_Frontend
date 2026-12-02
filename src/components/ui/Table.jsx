@@ -4,6 +4,7 @@ import clsx from 'clsx'
 import EmptyState from '@/components/ui/EmptyState'
 import ErrorState from '@/components/ui/ErrorState'
 import Pagination from '@/components/ui/Pagination'
+import Spinner from '@/components/ui/Spinner'
 import { SkeletonRows } from '@/components/ui/TableSkeleton'
 import { useStaggerIn } from '@/hooks/useMotion'
 import { describeError } from '@/lib/errors'
@@ -43,7 +44,8 @@ const compare = (a, b) => {
  * sortable columns sort the given rows in the browser — only use that for lists that
  * aren't paginated, since it can only see the current page.
  *
- * States: `isLoading` shows skeleton rows, `error` (an API error or a message) shows
+ * States: `isLoading` shows skeleton rows; `isFetching` (a refetch with rows already shown) keeps
+ * them, slightly dimmed, with a small spinner in the header; `error` (an API error or a message) shows
  * ErrorState with `onRetry` — 403 and no-response errors get their own wording;
  * empty shows EmptyState (`emptyMessage`, `emptyAction`, or a custom `empty` node).
  * Pagination: pass the API `meta` and `onPageChange` (and optionally `onPageSizeChange`).
@@ -103,6 +105,7 @@ export default function Table({
   useStaggerIn(tbodyRef, !isLoading && !error && rows.length > 0, ':scope > tr')
 
   const showPager = meta && onPageChange && !isLoading && !error && sortedRows.length > 0
+  const refreshing = isFetching && !isLoading && !error
 
   const body = () => {
     if (isLoading) return <SkeletonRows columns={colSpan} rows={loadingRows} />
@@ -144,7 +147,12 @@ export default function Table({
 
   return (
     <div className={clsx('flex flex-col gap-3', className)}>
-      <div className="overflow-hidden rounded-lg border border-line bg-surface shadow-sm">
+      <div className="relative overflow-hidden rounded-lg border border-line bg-surface shadow-sm">
+        {refreshing && (
+          <span className="pointer-events-none absolute right-3 top-2.5 z-10 text-fg-subtle">
+            <Spinner size="sm" label="Updating" />
+          </span>
+        )}
         <div ref={scrollRef} style={fadeStyle} className="relative overflow-x-auto overflow-y-hidden">
         <table className="w-full border-collapse text-left text-cell" aria-busy={isLoading || isFetching || undefined}>
           {caption && <caption className="sr-only">{caption}</caption>}
@@ -184,7 +192,7 @@ export default function Table({
               })}
             </tr>
           </thead>
-          <tbody ref={tbodyRef} className={clsx('transition-opacity duration-(--duration-base)', isFetching && !isLoading && 'opacity-60')}>
+          <tbody ref={tbodyRef} className={clsx('transition-opacity duration-(--duration-base)', refreshing && 'opacity-60')}>
             {body()}
           </tbody>
         </table>

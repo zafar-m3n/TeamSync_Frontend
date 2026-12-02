@@ -1,6 +1,7 @@
 import { Icon } from '@iconify/react'
 import clsx from 'clsx'
 import SpotlightCard from '@/components/motion/reactbits/SpotlightCard'
+import Skeleton from '@/components/ui/Skeleton'
 
 const toneText = {
   neutral: 'text-fg',
@@ -30,9 +31,10 @@ const SPOTLIGHT_VARS = {
 
 /**
  * KPI tile. `accent` adds the brand top rule used for role-specific cards.
- * `children` renders under the label (sub-text, a progress bar…).
+ * `children` renders under the label (sub-text, a progress bar…). `isLoading` shows a
+ * placeholder in place of the value.
  */
-export default function StatCard({ value, label, tone = 'neutral', icon, accent = false, className, children }) {
+export default function StatCard({ value, label, tone = 'neutral', icon, accent = false, isLoading = false, className, children }) {
   return (
     <SpotlightCard
       theme="light"
@@ -54,7 +56,11 @@ export default function StatCard({ value, label, tone = 'neutral', icon, accent 
           </span>
         )}
       </div>
-      <p className={clsx('text-display mt-1 text-3xl font-semibold tabular-nums', toneText[tone] ?? toneText.neutral)}>{value}</p>
+      {isLoading ? (
+        <Skeleton className="mt-2 h-8 w-16" />
+      ) : (
+        <p className={clsx('text-display mt-1 text-3xl font-semibold tabular-nums', toneText[tone] ?? toneText.neutral)}>{value}</p>
+      )}
       {children != null && <div className="mt-3 text-cell text-fg-muted">{children}</div>}
     </SpotlightCard>
   )

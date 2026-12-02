@@ -11,6 +11,7 @@ import { EMPLOYMENT_OPTIONS, STATUS_OPTIONS } from '@/pages/employees/form/emplo
 export default function EmploymentStep({
   form,
   departmentOptions,
+  departmentsLoading,
   shiftOptions,
   shiftsLoading,
   manager,
@@ -35,6 +36,7 @@ export default function EmploymentStep({
               <Select
                 isClearable
                 options={departmentOptions}
+                isLoading={departmentsLoading}
                 placeholder="Select a department…"
                 value={
                   departmentOptions.find((o) => o.value === field.value) ??

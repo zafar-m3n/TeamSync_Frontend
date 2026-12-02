@@ -8,7 +8,7 @@ const columns = [
   { key: 'remaining', header: 'Remaining', align: 'right', className: 'tabular-nums font-semibold text-success' },
 ]
 
-export default function LeaveBalanceSummary({ balances, year, isLoading, error, onRetry }) {
+export default function LeaveBalanceSummary({ balances, year, isLoading, isFetching, error, onRetry }) {
   return (
     <Table
       caption={`Leave balance by type for ${year}`}
@@ -16,6 +16,7 @@ export default function LeaveBalanceSummary({ balances, year, isLoading, error, 
       rows={activeBalances(balances)}
       getRowKey={(b) => b.leaveTypeId}
       isLoading={isLoading}
+      isFetching={isFetching}
       error={error}
       onRetry={onRetry}
       loadingRows={2}

@@ -117,7 +117,11 @@ export default function NotificationBell() {
             disabled={!unread || markAll.isPending}
             className="inline-flex items-center gap-1 rounded text-cell font-medium text-brand-700 hover:underline focus-visible:focus-ring disabled:pointer-events-none disabled:text-fg-subtle"
           >
-            <Icon icon="lucide:check-check" width="14" height="14" aria-hidden />
+            {markAll.isPending ? (
+              <Spinner size="sm" label="Marking all as read" />
+            ) : (
+              <Icon icon="lucide:check-check" width="14" height="14" aria-hidden />
+            )}
             Mark all as read
           </button>
         </div>

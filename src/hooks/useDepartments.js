@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   getDepartments,
   createDepartment,
@@ -10,6 +10,8 @@ import { toast } from '@/hooks/useToast'
 export function useDepartments(params) {
   return useQuery({
     queryKey: ['departments', params],
+    // Keep the current rows on screen while another page or filter loads.
+    placeholderData: keepPreviousData,
     queryFn: () => getDepartments(params),
     select: (res) => ({ rows: res.data ?? [], meta: res.meta ?? null }),
   })

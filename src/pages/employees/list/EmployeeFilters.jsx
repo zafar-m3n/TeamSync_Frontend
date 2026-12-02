@@ -14,7 +14,7 @@ const STATUS_FILTER_OPTIONS = [
 ]
 
 export default function EmployeeFilters({ filters, onNew }) {
-  const { data: deptData } = useDepartments({ page: 1, limit: 200 })
+  const { data: deptData, isLoading: departmentsLoading } = useDepartments({ page: 1, limit: 200 })
   const departmentOptions = [
     { value: '', label: 'All departments' },
     ...(deptData?.rows ?? []).map((d) => ({ value: String(d.id), label: d.name })),
@@ -43,6 +43,7 @@ export default function EmployeeFilters({ filters, onNew }) {
         <Select
           aria-label="Department"
           options={departmentOptions}
+          isLoading={departmentsLoading}
           value={departmentOptions.find((o) => o.value === filters.departmentId) ?? null}
           onChange={(opt) => filters.setDepartmentId(opt.value)}
         />

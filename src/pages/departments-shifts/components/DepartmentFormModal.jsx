@@ -27,7 +27,7 @@ export default function DepartmentFormModal({ department, onClose }) {
   const updateMutation = useUpdateDepartment()
   const mutation = isEdit ? updateMutation : createMutation
 
-  const { data: empData } = useEmployees({ page: 1, limit: 200, role: DEPARTMENT_HEAD_ROLES.join(',') })
+  const { data: empData, isLoading: headsLoading } = useEmployees({ page: 1, limit: 200, role: DEPARTMENT_HEAD_ROLES.join(',') })
   const headOptions = (empData?.rows ?? []).map(toEmployeeOption)
   // Keep a current head whose role has since changed, so editing the name doesn't drop them.
   const currentHead = department?.departmentHead
@@ -95,6 +95,7 @@ export default function DepartmentFormModal({ department, onClose }) {
               <Select
                 isClearable
                 options={headOptions}
+                isLoading={headsLoading}
                 formatOptionLabel={formatEmployeeOption}
                 placeholder="Select a department head…"
                 value={headOptions.find((o) => o.value === field.value) ?? null}

@@ -39,7 +39,7 @@ export default function GoalFormModal({ goal, onClose }) {
   // managers pick from their direct reports.
   const { user, can } = useAuth()
   const pickAnyEmployee = can('goals', 'view_all')
-  const { data: team = [] } = useMyTeam({ enabled: mode === 'create' && !pickAnyEmployee })
+  const { data: team = [], isLoading: teamLoading } = useMyTeam({ enabled: mode === 'create' && !pickAnyEmployee })
   const teamOptions = team.map((e) => ({ value: e.id, label: e.fullName }))
   const [employeeOption, setEmployeeOption] = useState(null)
 
@@ -138,6 +138,7 @@ export default function GoalFormModal({ goal, onClose }) {
                 ) : (
                   <Select
                     options={teamOptions}
+                    isLoading={teamLoading}
                     placeholder="Select a direct report…"
                     value={teamOptions.find((o) => o.value === field.value) ?? null}
                     onChange={(opt) => field.onChange(opt?.value)}

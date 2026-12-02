@@ -23,7 +23,7 @@ const columns = [
 ]
 
 export default function MyTrainingPage() {
-  const { data: rows = [], isLoading, isError, error, refetch } = useAssignedTraining()
+  const { data: rows = [], isLoading, isFetching, isError, error, refetch } = useAssignedTraining()
 
   return (
     <Table
@@ -31,6 +31,7 @@ export default function MyTrainingPage() {
       columns={columns}
       rows={rows}
       isLoading={isLoading}
+      isFetching={isFetching}
       error={isError ? error : null}
       onRetry={() => refetch()}
       emptyIcon="lucide:graduation-cap"

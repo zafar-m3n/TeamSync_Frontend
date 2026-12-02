@@ -1,10 +1,12 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getEmployees, getNextEmployeeCode, createEmployee, deleteEmployee } from '@/services/employeeService'
 import { toast } from '@/hooks/useToast'
 
 export function useEmployees(params) {
   return useQuery({
     queryKey: ['employees', params],
+    // Keep the current rows on screen while another page or filter loads.
+    placeholderData: keepPreviousData,
     queryFn: () => getEmployees(params),
     select: (res) => ({ rows: res.data ?? [], meta: res.meta ?? null }),
   })

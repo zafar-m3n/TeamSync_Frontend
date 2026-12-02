@@ -55,7 +55,7 @@ const columns = [
 ]
 
 export default function ShiftsTab() {
-  const { data: shifts, isLoading, isError, error, refetch } = useShifts()
+  const { data: shifts, isLoading, isFetching, isError, error, refetch } = useShifts()
   const [formTarget, setFormTarget] = useState(undefined) // undefined = closed, null = create, record = edit
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [assignTarget, setAssignTarget] = useState(null)
@@ -82,6 +82,7 @@ export default function ShiftsTab() {
         columns={columns}
         rows={shifts ?? []}
         isLoading={isLoading}
+        isFetching={isFetching}
         error={isError ? error : null}
         onRetry={() => refetch()}
         emptyIcon="lucide:clock"

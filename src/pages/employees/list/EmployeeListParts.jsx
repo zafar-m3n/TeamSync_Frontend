@@ -3,6 +3,7 @@ import Avatar from '@/components/ui/Avatar'
 import Skeleton, { LoadingRegion } from '@/components/ui/Skeleton'
 import EmptyState from '@/components/ui/EmptyState'
 import ErrorState from '@/components/ui/ErrorState'
+import Spinner from '@/components/ui/Spinner'
 import { describeError } from '@/lib/errors'
 
 export function NameCell({ name, sub }) {
@@ -69,7 +70,7 @@ export function MobileCard({ onOpen, children }) {
 }
 
 // Loading / error / empty for the phone-width card list (the table handles its own).
-export function MobileListState({ isLoading, error, onRetry, rows, emptyMessage, emptyAction }) {
+export function MobileListState({ isLoading, isFetching = false, error, onRetry, rows, emptyMessage, emptyAction }) {
   if (isLoading) {
     return (
       <LoadingRegion label="Loading employees" className="space-y-3">
@@ -97,6 +98,15 @@ export function MobileListState({ isLoading, error, onRetry, rows, emptyMessage,
       <div className="rounded-lg border border-line bg-surface shadow-sm">
         <EmptyState compact icon="lucide:users" message={emptyMessage} action={emptyAction} />
       </div>
+    )
+  }
+  // A refetch keeps the cards; this marks that newer ones are on the way.
+  if (isFetching) {
+    return (
+      <p className="flex items-center justify-end gap-2 text-xs text-fg-subtle">
+        <Spinner size="sm" label="Updating" />
+        Updating…
+      </p>
     )
   }
   return null

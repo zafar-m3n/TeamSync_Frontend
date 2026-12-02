@@ -15,6 +15,7 @@ import { useSubmitLeaveRequest } from '@/hooks/useLeaveRequestMutations'
 import { useLeaveDaysPreview } from '@/hooks/useLeaveDaysPreview'
 import { useLeaveBalance } from '@/hooks/useLeaveBalance'
 import { findBalance } from '@/pages/leave/utils/leaveBalances'
+import Spinner from '@/components/ui/Spinner'
 
 const schema = z
   .object({
@@ -36,7 +37,7 @@ const schema = z
   })
 
 export default function LeaveRequestFormModal({ onClose }) {
-  const { data: leaveTypes = [] } = useLeaveTypes()
+  const { data: leaveTypes = [], isLoading: typesLoading } = useLeaveTypes()
   const submit = useSubmitLeaveRequest()
 
   const {
@@ -76,6 +77,8 @@ export default function LeaveRequestFormModal({ onClose }) {
 
   const { data: preview } = useLeaveDaysPreview({ startDate, endDate, isHalfDay })
   const days = startDate && endDate && preview ? preview.days : null
+  // Same condition the preview query runs on, so it never spins for a range it won't count.
+  const countingDays = Boolean(startDate && endDate && startDate <= endDate) && days == null
   const years = preview ? Object.entries(preview.byYear) : []
 
   const onSubmit = (values) => {
@@ -124,6 +127,7 @@ export default function LeaveRequestFormModal({ onClose }) {
             render={({ field }) => (
               <Select
                 options={typeOptions}
+                isLoading={typesLoading}
                 placeholder="Select a leave type…"
                 value={typeOptions.find((o) => o.value === field.value) ?? null}
                 onChange={(opt) => field.onChange(opt?.value)}
@@ -189,6 +193,13 @@ export default function LeaveRequestFormModal({ onClose }) {
               }}
             />
           </FormField>
+        )}
+
+        {countingDays && (
+          <p role="status" className="flex items-center gap-2 rounded-lg border border-line bg-surface-subtle px-3.5 py-3 text-sm text-fg-muted">
+            <Spinner size="sm" label="Counting working days" />
+            Counting working days…
+          </p>
         )}
 
         {days != null && (

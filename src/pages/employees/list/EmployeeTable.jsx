@@ -104,6 +104,7 @@ export default function EmployeeTable({ rows, meta, onPageChange, isLoading, isF
       <div className="space-y-3 md:hidden">
         <MobileListState
           isLoading={isLoading}
+          isFetching={isFetching}
           error={error}
           onRetry={onRetry}
           rows={rows}

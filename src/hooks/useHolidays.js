@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   getHolidays,
   createHoliday,
@@ -10,6 +10,8 @@ import { toast } from '@/hooks/useToast'
 export function useHolidays(year, enabled = true) {
   return useQuery({
     queryKey: ['holidays', year],
+    // Keep the current rows on screen while another page or filter loads.
+    placeholderData: keepPreviousData,
     queryFn: () => getHolidays(year),
     enabled,
     select: (res) => res.data ?? [],

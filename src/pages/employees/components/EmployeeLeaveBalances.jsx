@@ -40,7 +40,7 @@ const columns = [
 export default function EmployeeLeaveBalances({ employeeId }) {
   const { can } = useAuth()
   const year = new Date().getFullYear()
-  const { data: balances = [], isLoading, isError, error, refetch } = useLeaveBalance(employeeId, year)
+  const { data: balances = [], isLoading, isFetching, isError, error, refetch } = useLeaveBalance(employeeId, year)
   const [editing, setEditing] = useState(false)
 
   return (
@@ -69,6 +69,7 @@ export default function EmployeeLeaveBalances({ employeeId }) {
         rows={balances}
         getRowKey={(b) => b.leaveTypeId}
         isLoading={isLoading}
+        isFetching={isFetching}
         error={isError ? error : null}
         onRetry={() => refetch()}
         loadingRows={2}

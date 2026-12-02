@@ -33,7 +33,7 @@ export default function DocumentsTab() {
   const [assignTarget, setAssignTarget] = useState(null)
   const [showUpload, setShowUpload] = useState(false)
   const { can } = useAuth()
-  const { data: categories = [] } = useTrainingCategories()
+  const { data: categories = [], isLoading: categoriesLoading } = useTrainingCategories()
   const categoryOptions = categories.map((c) => ({ value: c.id, label: c.name }))
 
   const params = useMemo(
@@ -50,6 +50,7 @@ export default function DocumentsTab() {
             <Select
               isClearable
               options={categoryOptions}
+              isLoading={categoriesLoading}
               value={category}
               onChange={(opt) => setFilter('category', opt ?? null)}
               placeholder="Any category"

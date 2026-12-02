@@ -41,7 +41,7 @@ const schema = z.object({
 })
 
 export default function UploadDocumentModal({ onClose }) {
-  const { data: categories = [] } = useTrainingCategories()
+  const { data: categories = [], isLoading: categoriesLoading } = useTrainingCategories()
   const mutation = useUploadDocument()
   const fileInputRef = useRef(null)
   const [file, setFile] = useState(null)
@@ -130,6 +130,7 @@ export default function UploadDocumentModal({ onClose }) {
             render={({ field }) => (
               <Select
                 options={categoryOptions}
+                isLoading={categoriesLoading}
                 placeholder="Select a category…"
                 value={categoryOptions.find((o) => o.value === field.value) ?? null}
                 onChange={(opt) => field.onChange(opt?.value)}

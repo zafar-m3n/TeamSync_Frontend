@@ -10,7 +10,7 @@ import { formatEmployeeOption, toEmployeeOption } from '@/components/form/employ
 export default function EmployeeSearchSelect({ value, onChange, onBlur, placeholder, excludeId, isMulti = false }) {
   const [query, setQuery] = useState('')
   const debouncedQuery = useDebouncedValue(query.trim(), 300)
-  const { data } = useEmployees({
+  const { data, isFetching } = useEmployees({
     page: 1,
     limit: 20,
     ...(debouncedQuery ? { search: debouncedQuery } : {}),
@@ -24,6 +24,7 @@ export default function EmployeeSearchSelect({ value, onChange, onBlur, placehol
       isClearable
       isMulti={isMulti}
       options={options}
+      isLoading={isFetching}
       filterOption={() => true}
       formatOptionLabel={formatEmployeeOption}
       onInputChange={(v) => setQuery(v)}

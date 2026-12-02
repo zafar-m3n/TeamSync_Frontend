@@ -6,13 +6,13 @@ import { useAllTrainingDocuments } from '@/hooks/useAllTrainingDocuments'
 
 // filters: { document, employee, dept } as { value, label } options or null.
 export default function AssignmentFilters({ filters, onChange }) {
-  const { data: docData } = useAllTrainingDocuments({ page: 1, limit: 200 })
+  const { data: docData, isLoading: documentsLoading } = useAllTrainingDocuments({ page: 1, limit: 200 })
   const documentOptions = (docData?.rows ?? []).map((d) => ({
     value: d.id,
     label: d.title,
   }))
 
-  const { data: deptData } = useDepartments({ page: 1, limit: 200 })
+  const { data: deptData, isLoading: departmentsLoading } = useDepartments({ page: 1, limit: 200 })
   const departmentOptions = (deptData?.rows ?? []).map((d) => ({
     value: d.id,
     label: d.name,
@@ -24,6 +24,7 @@ export default function AssignmentFilters({ filters, onChange }) {
         <Select
           isClearable
           options={documentOptions}
+          isLoading={documentsLoading}
           value={filters.document}
           onChange={(opt) => onChange('document', opt ?? null)}
           placeholder="Any document"
@@ -36,6 +37,7 @@ export default function AssignmentFilters({ filters, onChange }) {
         <Select
           isClearable
           options={departmentOptions}
+          isLoading={departmentsLoading}
           value={filters.dept}
           onChange={(opt) => onChange('dept', opt ?? null)}
           placeholder="Any department"

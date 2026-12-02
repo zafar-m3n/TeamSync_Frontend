@@ -105,7 +105,7 @@ function LeaveTypeFormModal({ leaveType, onClose }) {
 }
 
 export default function LeaveTypesTab() {
-  const { data: leaveTypes = [], isLoading, isError, error, refetch } = useLeaveTypes()
+  const { data: leaveTypes = [], isLoading, isFetching, isError, error, refetch } = useLeaveTypes()
   const deleteMutation = useDeleteLeaveType()
 
   const [formTarget, setFormTarget] = useState(undefined) // undefined = closed, null = create, record = edit
@@ -131,6 +131,7 @@ export default function LeaveTypesTab() {
         columns={columns}
         rows={leaveTypes}
         isLoading={isLoading}
+        isFetching={isFetching}
         error={isError ? error : null}
         onRetry={() => refetch()}
         emptyIcon="lucide:tags"

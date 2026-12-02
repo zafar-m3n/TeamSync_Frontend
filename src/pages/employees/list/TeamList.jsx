@@ -15,7 +15,7 @@ const teamColumns = [
 
 export default function TeamList() {
   const navigate = useNavigate()
-  const { data: rows = [], isLoading, isError, error, refetch } = useMyTeam()
+  const { data: rows = [], isLoading, isFetching, isError, error, refetch } = useMyTeam()
   const errorMessage = isError ? error : null
 
   return (
@@ -26,6 +26,7 @@ export default function TeamList() {
           columns={teamColumns}
           rows={rows}
           isLoading={isLoading}
+          isFetching={isFetching}
           error={errorMessage}
           onRetry={() => refetch()}
           emptyMessage={EMPTY_MESSAGE}
@@ -49,7 +50,7 @@ export default function TeamList() {
       </div>
 
       <div className="space-y-3 md:hidden">
-        <MobileListState isLoading={isLoading} error={errorMessage} onRetry={() => refetch()} rows={rows} emptyMessage={EMPTY_MESSAGE} />
+        <MobileListState isLoading={isLoading} isFetching={isFetching} error={errorMessage} onRetry={() => refetch()} rows={rows} emptyMessage={EMPTY_MESSAGE} />
         {!isLoading &&
           !errorMessage &&
           rows.map((emp) => (

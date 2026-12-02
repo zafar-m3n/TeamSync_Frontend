@@ -22,7 +22,7 @@ const columns = [
 
 // The four built-in roles. They are fixed in code, so this list is view-only.
 export default function RolesTab() {
-  const { data: roles = [], isLoading, isError, error, refetch } = useRoles()
+  const { data: roles = [], isLoading, isFetching, isError, error, refetch } = useRoles()
 
   return (
     <div className="space-y-4">
@@ -32,6 +32,7 @@ export default function RolesTab() {
         columns={columns}
         rows={roles}
         isLoading={isLoading}
+        isFetching={isFetching}
         error={isError ? error : null}
         onRetry={() => refetch()}
         emptyIcon="lucide:shield"

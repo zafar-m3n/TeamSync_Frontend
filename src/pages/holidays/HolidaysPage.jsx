@@ -23,7 +23,7 @@ const columns = [
 
 export default function HolidaysPage() {
   const [year, setYear] = useState(CURRENT_YEAR)
-  const { data: holidays = [], isLoading, isError, error, refetch } = useHolidays(year)
+  const { data: holidays = [], isLoading, isFetching, isError, error, refetch } = useHolidays(year)
   const deleteMutation = useDeleteHoliday()
 
   const [formTarget, setFormTarget] = useState(undefined) // undefined = closed, null = create, record = edit
@@ -60,6 +60,7 @@ export default function HolidaysPage() {
         columns={columns}
         rows={holidays}
         isLoading={isLoading}
+        isFetching={isFetching}
         error={isError ? error : null}
         onRetry={() => refetch()}
         emptyIcon="lucide:calendar"

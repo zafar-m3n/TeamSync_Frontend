@@ -59,7 +59,7 @@ function LockChip({ title, children }) {
 
 export default function UsersPage() {
   const { user, can } = useAuth()
-  const { data: roles = [] } = useRoles()
+  const { data: roles = [], isLoading: rolesLoading } = useRoles()
   const statusMutation = useUpdateUserStatus()
 
   const [page, setPage] = useState(1)
@@ -116,6 +116,7 @@ export default function UsersPage() {
             <Select
               isClearable
               options={roleOptions}
+              isLoading={rolesLoading}
               placeholder="All roles"
               value={roleOptions.find((o) => o.value === roleId) ?? null}
               onChange={(opt) => {

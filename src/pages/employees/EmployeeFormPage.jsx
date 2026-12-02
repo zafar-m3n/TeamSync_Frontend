@@ -42,9 +42,9 @@ export default function EmployeeFormPage({ mode }) {
   const { data: employee, isLoading: loadingEmployee, isError: employeeError } =
     useEmployee(isEdit ? employeeId : undefined)
 
-  const { data: roles = [] } = useRoles()
+  const { data: roles = [], isLoading: rolesLoading } = useRoles()
   const { data: nextCode } = useNextEmployeeCode({ enabled: !isEdit })
-  const { data: deptData } = useDepartments({ page: 1, limit: 200 })
+  const { data: deptData, isLoading: departmentsLoading } = useDepartments({ page: 1, limit: 200 })
   const departments = deptData?.rows ?? []
   const { data: shifts = [], isLoading: shiftsLoading } = useShifts({ enabled: canAssignShift })
 
@@ -200,6 +200,7 @@ export default function EmployeeFormPage({ mode }) {
                 mode={mode}
                 employeeCode={isEdit ? employee?.employeeCode : nextCode}
                 roleOptions={roleOptions}
+                rolesLoading={rolesLoading}
                 roleLocked={roleLocked}
               />
             )}
@@ -208,6 +209,7 @@ export default function EmployeeFormPage({ mode }) {
               <EmploymentStep
                 form={form}
                 departmentOptions={departmentOptions}
+                departmentsLoading={departmentsLoading}
                 shiftOptions={shiftOptions}
                 shiftsLoading={shiftsLoading}
                 manager={manager}

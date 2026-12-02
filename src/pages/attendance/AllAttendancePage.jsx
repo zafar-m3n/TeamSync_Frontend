@@ -38,7 +38,7 @@ export default function AllAttendancePage() {
   const { status, departmentId, employee, range } = filters
   const [editTarget, setEditTarget] = useState(null)
 
-  const { data: deptData } = useDepartments({ page: 1, limit: 200 })
+  const { data: deptData, isLoading: departmentsLoading } = useDepartments({ page: 1, limit: 200 })
   const departmentOptions = (deptData?.rows ?? []).map((d) => ({
     value: d.id,
     label: d.name,
@@ -78,6 +78,7 @@ export default function AllAttendancePage() {
           <Select
             isClearable
             options={departmentOptions}
+            isLoading={departmentsLoading}
             value={departmentId}
             onChange={(opt) => setFilter('departmentId', opt ?? null)}
             placeholder="Any department"

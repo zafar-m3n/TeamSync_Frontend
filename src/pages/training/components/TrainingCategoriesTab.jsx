@@ -85,7 +85,7 @@ function CategoryFormModal({ category, onClose }) {
 }
 
 export default function TrainingCategoriesTab() {
-  const { data: categories = [], isLoading, isError, error, refetch } = useTrainingCategories()
+  const { data: categories = [], isLoading, isFetching, isError, error, refetch } = useTrainingCategories()
   const deleteMutation = useDeleteTrainingCategory()
 
   const [formTarget, setFormTarget] = useState(undefined) // undefined = closed, null = create, record = edit
@@ -111,6 +111,7 @@ export default function TrainingCategoriesTab() {
         columns={columns}
         rows={categories}
         isLoading={isLoading}
+        isFetching={isFetching}
         error={isError ? error : null}
         onRetry={() => refetch()}
         emptyIcon="lucide:tags"

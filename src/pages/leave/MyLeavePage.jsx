@@ -40,7 +40,13 @@ export default function MyLeavePage() {
   const { user, can } = useAuth()
   const canRequestLeave = can('leave', 'submit') && can('leave_types', 'view')
   const canViewHolidays = can('holidays', 'view')
-  const { data: profile, isError: profileError, error: profileErr, refetch: refetchProfile } = useMyProfile()
+  const {
+    data: profile,
+    isLoading: profileLoading,
+    isError: profileError,
+    error: profileErr,
+    refetch: refetchProfile,
+  } = useMyProfile()
   const currentEmployeeId = profile?.id ?? null
 
   const [year, setYear] = useState(CURRENT_YEAR)
@@ -53,11 +59,14 @@ export default function MyLeavePage() {
   const {
     data: balances,
     isLoading: balancesLoading,
+    isFetching: balancesFetching,
     isError: balancesError,
     error: balancesErr,
     refetch: refetchBalances,
   } = useLeaveBalance(currentEmployeeId, year)
   const balance = balances ? sumBalances(balances) : null
+  // Balances wait for the profile (it supplies the employee id), so that counts as loading too.
+  const balancesPending = profileLoading || (currentEmployeeId != null && balancesLoading)
 
   const params = useMemo(() => ({ page, limit: LIMIT, ...(status !== 'all' ? { status } : {}) }), [page, status])
   const { data, isLoading, isFetching, isError, error, refetch } = useMyLeaveRequests(params)
@@ -83,9 +92,9 @@ export default function MyLeavePage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard value={<CountUp value={balance?.remaining ?? '—'} />} label="Remaining" tone="success" icon="lucide:calendar-check" />
-        <StatCard value={<CountUp value={balance?.usedDays ?? '—'} />} label="Used" icon="lucide:calendar-minus" />
-        <StatCard value={<CountUp value={balance?.totalDays ?? '—'} />} label="Total" icon="lucide:calendar-days" />
+        <StatCard value={<CountUp value={balance?.remaining ?? '—'} />} label="Remaining" isLoading={balancesPending} tone="success" icon="lucide:calendar-check" />
+        <StatCard value={<CountUp value={balance?.usedDays ?? '—'} />} label="Used" isLoading={balancesPending} icon="lucide:calendar-minus" />
+        <StatCard value={<CountUp value={balance?.totalDays ?? '—'} />} label="Total" isLoading={balancesPending} icon="lucide:calendar-days" />
       </div>
 
       <div className={clsx('grid items-start gap-6', canViewHolidays && 'lg:grid-cols-3')}>
@@ -93,7 +102,8 @@ export default function MyLeavePage() {
           <LeaveBalanceSummary
             balances={balances}
             year={year}
-            isLoading={currentEmployeeId != null && balancesLoading}
+            isLoading={balancesPending}
+            isFetching={balancesFetching}
             error={profileError ? profileErr : balancesError ? balancesErr : null}
             onRetry={() => (profileError ? refetchProfile() : refetchBalances())}
           />

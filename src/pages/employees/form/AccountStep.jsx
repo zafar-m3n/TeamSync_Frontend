@@ -7,7 +7,7 @@ import { DateField } from '@/components/form/DatePicker'
 import { DOB_FROM_YEAR, DOB_TO_YEAR, GENDER_OPTIONS } from '@/pages/employees/form/employeeFormSchema'
 import Subheading from '@/pages/employees/form/Subheading'
 
-export default function AccountStep({ form, mode, employeeCode, roleOptions, roleLocked }) {
+export default function AccountStep({ form, mode, employeeCode, roleOptions, rolesLoading, roleLocked }) {
   const {
     register,
     control,
@@ -49,6 +49,7 @@ export default function AccountStep({ form, mode, employeeCode, roleOptions, rol
               render={({ field }) => (
                 <Select
                   options={roleOptions}
+                  isLoading={rolesLoading}
                   placeholder="Select a role…"
                   isDisabled={roleLocked}
                   value={
