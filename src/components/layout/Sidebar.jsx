@@ -15,6 +15,7 @@ import Drawer from '@/components/ui/Drawer'
 import IconButton from '@/components/ui/IconButton'
 import favicon from '@/assets/favicon.png'
 import { useScrollFade } from '@/hooks/useScrollFade'
+import Tooltip from '@/components/ui/Tooltip'
 
 function Brand({ collapsed }) {
   return (
@@ -35,16 +36,17 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
 function ScrollHintButton({ direction, onClick }) {
   const down = direction === 'down'
   return (
-    <button
-      type="button"
-      tabIndex={-1}
-      aria-hidden
-      onClick={onClick}
-      title={down ? 'Scroll down' : 'Back to top'}
-      className="absolute bottom-2 left-1/2 flex h-6 w-6 -translate-x-1/2 items-center justify-center rounded-full bg-ink-hover text-ink-fg shadow-md ring-1 ring-white/15 transition-colors duration-(--duration-fast) hover:bg-white/[0.12] hover:text-white"
-    >
-      <Icon icon={down ? 'lucide:chevron-down' : 'lucide:chevron-up'} width="14" height="14" />
-    </button>
+    <Tooltip content={down ? 'Scroll down' : 'Back to top'} side="right">
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-hidden
+        onClick={onClick}
+        className="absolute bottom-2 left-1/2 flex h-6 w-6 -translate-x-1/2 items-center justify-center rounded-full bg-ink-hover text-ink-fg shadow-md ring-1 ring-white/15 transition-colors duration-(--duration-fast) hover:bg-white/[0.12] hover:text-white"
+      >
+        <Icon icon={down ? 'lucide:chevron-down' : 'lucide:chevron-up'} width="14" height="14" />
+      </button>
+    </Tooltip>
   )
 }
 
@@ -75,39 +77,40 @@ function NavSections({ sections, collapsed = false, onNavigate }) {
             <ul className="flex flex-col gap-0.5">
               {section.items.map((item) => (
                 <li key={item.path}>
-                  <NavLink
-                    to={item.path}
-                    onClick={onNavigate}
-                    title={collapsed ? item.label : undefined}
-                    className={({ isActive }) =>
-                      clsx(
-                        'group relative flex h-9 items-center gap-3 rounded-md text-sm font-medium transition-colors duration-(--duration-fast) focus-visible:focus-ring',
-                        collapsed ? 'justify-center px-0' : 'px-3',
-                        isActive ? 'bg-white/[0.08] text-white' : 'text-ink-fg hover:bg-white/[0.05] hover:text-white',
-                      )
-                    }
-                  >
-                    {({ isActive }) => (
-                      <>
-                        <span
-                          aria-hidden
-                          className={clsx(
-                            'absolute inset-y-1.5 left-0 w-[3px] rounded-r-full bg-ink-active transition-opacity duration-(--duration-fast)',
-                            isActive ? 'opacity-100' : 'opacity-0',
-                          )}
-                        />
-                        <Icon
-                          icon={item.icon}
-                          width="18"
-                          height="18"
-                          aria-hidden
-                          className={clsx('shrink-0', isActive ? 'text-ink-active' : 'opacity-80 group-hover:opacity-100')}
-                        />
-                        <span className={clsx('truncate', collapsed && 'sr-only')}>{item.label}</span>
-                        {item.Badge && <item.Badge collapsed={collapsed} />}
-                      </>
-                    )}
-                  </NavLink>
+                  <Tooltip content={item.label} side="right" disabled={!collapsed}>
+                    <NavLink
+                      to={item.path}
+                      onClick={onNavigate}
+                      className={({ isActive }) =>
+                        clsx(
+                          'group relative flex h-9 items-center gap-3 rounded-md text-sm font-medium transition-colors duration-(--duration-fast) focus-visible:focus-ring',
+                          collapsed ? 'justify-center px-0' : 'px-3',
+                          isActive ? 'bg-white/[0.08] text-white' : 'text-ink-fg hover:bg-white/[0.05] hover:text-white',
+                        )
+                      }
+                    >
+                      {({ isActive }) => (
+                        <>
+                          <span
+                            aria-hidden
+                            className={clsx(
+                              'absolute inset-y-1.5 left-0 w-[3px] rounded-r-full bg-ink-active transition-opacity duration-(--duration-fast)',
+                              isActive ? 'opacity-100' : 'opacity-0',
+                            )}
+                          />
+                          <Icon
+                            icon={item.icon}
+                            width="18"
+                            height="18"
+                            aria-hidden
+                            className={clsx('shrink-0', isActive ? 'text-ink-active' : 'opacity-80 group-hover:opacity-100')}
+                          />
+                          <span className={clsx('truncate', collapsed && 'sr-only')}>{item.label}</span>
+                          {item.Badge && <item.Badge collapsed={collapsed} />}
+                        </>
+                      )}
+                    </NavLink>
+                  </Tooltip>
                 </li>
               ))}
             </ul>
@@ -138,16 +141,17 @@ export default function Sidebar() {
         <Brand collapsed={collapsed} />
         <NavSections sections={sections} collapsed={collapsed} />
         <div className={clsx('flex shrink-0 border-t border-white/10 p-3', collapsed ? 'justify-center' : 'justify-end')}>
-          <button
-            type="button"
-            onClick={toggleSidebar}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            aria-expanded={!collapsed}
-            className="flex h-8 w-8 items-center justify-center rounded-md text-ink-fg transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:focus-ring"
-          >
-            <Icon icon={collapsed ? 'lucide:panel-left-open' : 'lucide:panel-left-close'} width="18" height="18" aria-hidden />
-          </button>
+          <Tooltip content={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} side={collapsed ? 'right' : 'top'}>
+            <button
+              type="button"
+              onClick={toggleSidebar}
+              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              aria-expanded={!collapsed}
+              className="flex h-8 w-8 items-center justify-center rounded-md text-ink-fg transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:focus-ring"
+            >
+              <Icon icon={collapsed ? 'lucide:panel-left-open' : 'lucide:panel-left-close'} width="18" height="18" aria-hidden />
+            </button>
+          </Tooltip>
         </div>
       </aside>
 

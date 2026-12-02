@@ -5,6 +5,7 @@ import ChatThread from '@/components/chat/ChatThread'
 import NewMessagePicker from '@/components/chat/NewMessagePicker'
 import { unreadBadgeText } from '@/components/chat/chatFormat'
 import { useChatUnreadTotal } from '@/hooks/useChat'
+import Tooltip from '@/components/ui/Tooltip'
 
 const OPEN_KEY = 'teamsync.chatWidget.open'
 
@@ -64,25 +65,26 @@ export default function ChatWidget() {
           )}
         </section>
       )}
-      <button
-        type="button"
-        onClick={() => toggle(!open)}
-        aria-label={open ? 'Close chat' : label}
-        title={open ? 'Close chat' : 'Chat'}
-        aria-expanded={open}
-        aria-controls={open ? panelId : undefined}
-        className="relative flex h-12 w-12 items-center justify-center rounded-full bg-brand-600 text-on-brand shadow-lg transition-transform duration-(--duration-fast) hover:scale-105 focus-visible:focus-ring active:scale-95"
-      >
-        <Icon icon={open ? 'lucide:x' : 'lucide:message-circle'} width="22" height="22" aria-hidden />
-        {!open && unread > 0 && (
-          <span
-            aria-hidden
-            className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger-solid px-1 text-[10px] font-semibold leading-none text-white ring-2 ring-surface tabular-nums"
-          >
-            {unreadBadgeText(unread)}
-          </span>
-        )}
-      </button>
+      <Tooltip content={open ? 'Close chat' : 'Chat'} side="left">
+        <button
+          type="button"
+          onClick={() => toggle(!open)}
+          aria-label={open ? 'Close chat' : label}
+          aria-expanded={open}
+          aria-controls={open ? panelId : undefined}
+          className="relative flex h-12 w-12 items-center justify-center rounded-full bg-brand-600 text-on-brand shadow-lg transition-transform duration-(--duration-fast) hover:scale-105 focus-visible:focus-ring active:scale-95"
+        >
+          <Icon icon={open ? 'lucide:x' : 'lucide:message-circle'} width="22" height="22" aria-hidden />
+          {!open && unread > 0 && (
+            <span
+              aria-hidden
+              className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger-solid px-1 text-[10px] font-semibold leading-none text-white ring-2 ring-surface tabular-nums"
+            >
+              {unreadBadgeText(unread)}
+            </span>
+          )}
+        </button>
+      </Tooltip>
       <NewMessagePicker
         isOpen={pickerOpen}
         onClose={() => setPickerOpen(false)}

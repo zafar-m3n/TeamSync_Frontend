@@ -5,6 +5,7 @@ import { useLeaveBalance } from '@/hooks/useLeaveBalance'
 import Skeleton from '@/components/ui/Skeleton'
 import SetQuotaModal from '@/pages/leave/components/SetQuotaModal'
 import { activeBalances } from '@/pages/leave/utils/leaveBalances'
+import Tooltip from '@/components/ui/Tooltip'
 
 const iconButton =
   'inline-flex h-5 w-5 items-center justify-center rounded text-fg-subtle transition-colors duration-(--duration-fast) hover:bg-surface-hover hover:text-fg focus-visible:focus-ring'
@@ -52,14 +53,18 @@ export default function LeaveBalanceChip({ employeeId, year }) {
       )}
 
       {canSetQuota && (
-        <button type="button" onClick={() => setShowQuota(true)} aria-label="Set quota" className={iconButton}>
-          <Icon icon="lucide:pencil" width="12" height="12" aria-hidden />
-        </button>
+        <Tooltip content="Set quota">
+          <button type="button" onClick={() => setShowQuota(true)} aria-label="Set quota" className={iconButton}>
+            <Icon icon="lucide:pencil" width="12" height="12" aria-hidden />
+          </button>
+        </Tooltip>
       )}
 
-      <button type="button" onClick={() => setExpanded(false)} aria-label="Collapse balance" className={iconButton}>
-        <Icon icon="lucide:chevron-up" width="12" height="12" aria-hidden />
-      </button>
+      <Tooltip content="Collapse balance">
+        <button type="button" onClick={() => setExpanded(false)} aria-label="Collapse balance" className={iconButton}>
+          <Icon icon="lucide:chevron-up" width="12" height="12" aria-hidden />
+        </button>
+      </Tooltip>
 
       {showQuota && <SetQuotaModal employeeId={employeeId} year={resolvedYear} onClose={() => setShowQuota(false)} />}
     </span>

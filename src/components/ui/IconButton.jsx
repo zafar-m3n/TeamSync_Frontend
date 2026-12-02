@@ -1,6 +1,7 @@
 import clsx from 'clsx'
 import { Icon } from '@iconify/react'
 import Spinner from '@/components/ui/Spinner'
+import Tooltip from '@/components/ui/Tooltip'
 import { buttonBase } from '@/components/ui/buttonStyles'
 
 const sizes = {
@@ -22,8 +23,8 @@ const variants = {
   'ghost-danger': 'text-fg-muted hover:bg-danger-soft hover:text-danger',
 }
 
-// Icon-only button. `label` is required — it drives the accessible name and the
-// hover tooltip since there is no visible text.
+// Icon-only button. `label` is required: it is the accessible name and the tooltip
+// shown on hover and keyboard focus, since there is no visible text.
 export default function IconButton({
   icon,
   label,
@@ -32,21 +33,23 @@ export default function IconButton({
   type = 'button',
   isLoading = false,
   disabled = false,
+  tooltipSide = 'top',
   className,
   ...props
 }) {
   const px = iconSizes[size] ?? iconSizes.sm
   return (
-    <button
-      type={type}
-      aria-label={label}
-      title={label}
-      disabled={disabled || isLoading}
-      aria-busy={isLoading || undefined}
-      className={clsx(buttonBase, sizes[size] ?? sizes.sm, variants[variant] ?? variants.secondary, className)}
-      {...props}
-    >
-      {isLoading ? <Spinner size="sm" /> : <Icon icon={icon} width={px} height={px} aria-hidden />}
-    </button>
+    <Tooltip content={label} side={tooltipSide}>
+      <button
+        type={type}
+        aria-label={label}
+        disabled={disabled || isLoading}
+        aria-busy={isLoading || undefined}
+        className={clsx(buttonBase, sizes[size] ?? sizes.sm, variants[variant] ?? variants.secondary, className)}
+        {...props}
+      >
+        {isLoading ? <Spinner size="sm" /> : <Icon icon={icon} width={px} height={px} aria-hidden />}
+      </button>
+    </Tooltip>
   )
 }

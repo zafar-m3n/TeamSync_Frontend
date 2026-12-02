@@ -13,6 +13,7 @@ import {
   useNotifications,
   useUnreadCount,
 } from '@/hooks/useNotifications'
+import Tooltip from '@/components/ui/Tooltip'
 
 const RECENT = { limit: 10 }
 
@@ -76,26 +77,27 @@ export default function NotificationBell() {
 
   return (
     <div ref={anchorRef} className="relative">
-      <button
-        type="button"
-        aria-label={label}
-        title="Notifications"
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-controls={open ? panelId : undefined}
-        onClick={() => setOpen((v) => !v)}
-        className="relative flex h-9 w-9 items-center justify-center rounded-full text-fg-muted transition-colors duration-(--duration-fast) hover:bg-surface-hover hover:text-fg focus-visible:focus-ring"
-      >
-        <Icon icon="lucide:bell" width="20" height="20" aria-hidden />
-        {unread > 0 && (
-          <span
-            aria-hidden
-            className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-danger-solid px-1 text-[10px] font-semibold leading-none text-white ring-2 ring-surface tabular-nums"
-          >
-            {badgeText(unread)}
-          </span>
-        )}
-      </button>
+      <Tooltip content="Notifications" side="bottom">
+        <button
+          type="button"
+          aria-label={label}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-controls={open ? panelId : undefined}
+          onClick={() => setOpen((v) => !v)}
+          className="relative flex h-9 w-9 items-center justify-center rounded-full text-fg-muted transition-colors duration-(--duration-fast) hover:bg-surface-hover hover:text-fg focus-visible:focus-ring"
+        >
+          <Icon icon="lucide:bell" width="20" height="20" aria-hidden />
+          {unread > 0 && (
+            <span
+              aria-hidden
+              className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-danger-solid px-1 text-[10px] font-semibold leading-none text-white ring-2 ring-surface tabular-nums"
+            >
+              {badgeText(unread)}
+            </span>
+          )}
+        </button>
+      </Tooltip>
 
       <Popover
         open={open}

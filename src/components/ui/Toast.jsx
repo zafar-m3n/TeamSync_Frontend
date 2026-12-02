@@ -4,6 +4,7 @@ import { Icon } from '@iconify/react'
 import clsx from 'clsx'
 import { selectDismiss, selectToasts, useToastStore } from '@/store/ui/toastStore'
 import { toastEnter, toastExit } from '@/lib/motion'
+import Tooltip from '@/components/ui/Tooltip'
 
 const AUTO_DISMISS_MS = 4000
 
@@ -57,14 +58,16 @@ function Toast({ id, tone, message }) {
       <span className={clsx('absolute inset-y-0 left-0 w-1', t.bar)} aria-hidden />
       <Icon icon={t.icon} width="20" height="20" className={clsx('mt-px shrink-0', t.iconColor)} aria-hidden />
       <p className="flex-1 text-sm text-fg">{message}</p>
-      <button
-        type="button"
-        onClick={leave}
-        aria-label="Dismiss notification"
-        className="shrink-0 rounded-md p-0.5 text-fg-subtle transition-colors hover:bg-surface-hover hover:text-fg focus-visible:focus-ring"
-      >
-        <Icon icon="lucide:x" width="16" height="16" aria-hidden />
-      </button>
+      <Tooltip content="Dismiss notification">
+        <button
+          type="button"
+          onClick={leave}
+          aria-label="Dismiss notification"
+          className="shrink-0 rounded-md p-0.5 text-fg-subtle transition-colors hover:bg-surface-hover hover:text-fg focus-visible:focus-ring"
+        >
+          <Icon icon="lucide:x" width="16" height="16" aria-hidden />
+        </button>
+      </Tooltip>
     </div>
   )
 }

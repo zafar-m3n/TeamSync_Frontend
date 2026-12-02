@@ -9,6 +9,7 @@ import Skeleton from '@/components/ui/Skeleton'
 import { useConversations } from '@/hooks/useChat'
 import { useAuth } from '@/store/useAuth'
 import { formatListTime, unreadBadgeText } from '@/components/chat/chatFormat'
+import Tooltip from '@/components/ui/Tooltip'
 
 function LoadingRows() {
   return (
@@ -121,10 +122,12 @@ export default function ConversationList({ selectedId, onSelect, onNew, compact 
             className="h-9 w-full rounded-md border border-line-strong/50 bg-surface pl-8 pr-2 text-sm text-fg placeholder:text-fg-subtle focus:outline-none focus-visible:focus-ring"
           />
         </div>
-        <Button size="sm" onClick={onNew} className="h-9 shrink-0" aria-label="New message" title="New message">
-          <Icon icon="lucide:square-pen" width="16" height="16" aria-hidden />
-          {!compact && <span>New</span>}
-        </Button>
+        <Tooltip content="New message" disabled={!compact}>
+          <Button size="sm" onClick={onNew} className="h-9 shrink-0" aria-label="New message">
+            <Icon icon="lucide:square-pen" width="16" height="16" aria-hidden />
+            {!compact && <span>New</span>}
+          </Button>
+        </Tooltip>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">{body}</div>
     </div>

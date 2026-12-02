@@ -9,6 +9,7 @@ import Menu from '@/components/ui/Menu'
 import ClockStatusPill from '@/components/layout/ClockStatusPill'
 import ThemeToggle from '@/components/layout/ThemeToggle'
 import NotificationBell from '@/components/notifications/NotificationBell'
+import Tooltip from '@/components/ui/Tooltip'
 
 function getInitials(source) {
   const parts = String(source || '')
@@ -57,14 +58,16 @@ export default function Topbar() {
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-line bg-surface/90 px-4 backdrop-blur supports-[backdrop-filter]:bg-surface/75 sm:px-6 lg:px-8">
       <div className="flex min-w-0 items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setMobileNavOpen(true)}
-          aria-label="Open navigation menu"
-          className="-ml-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-fg-muted transition-colors hover:bg-surface-hover hover:text-fg focus-visible:focus-ring lg:hidden"
-        >
-          <Icon icon="lucide:menu" width="20" height="20" aria-hidden />
-        </button>
+        <Tooltip content="Open navigation menu" side="bottom" align="start">
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(true)}
+            aria-label="Open navigation menu"
+            className="-ml-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-fg-muted transition-colors hover:bg-surface-hover hover:text-fg focus-visible:focus-ring lg:hidden"
+          >
+            <Icon icon="lucide:menu" width="20" height="20" aria-hidden />
+          </button>
+        </Tooltip>
         <div className="flex min-w-0 items-center gap-1.5">
           {parent && (
             <>

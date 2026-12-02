@@ -1,18 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import clsx from 'clsx'
+import { floatingContainer, placeFloating } from '@/components/ui/overlay/floating'
 
-const GAP = 4
-const EDGE = 8
-
-// Portalled into the enclosing dialog (so it stays inside its focus trap) or <body>,
-// so a parent with overflow hidden/auto can never clip it.
 function focusAnchor(anchor) {
   ;(anchor?.querySelector('button, [tabindex]') ?? anchor)?.focus?.()
-}
-
-function containerFor(anchor) {
-  return anchor?.closest('[role="dialog"]') ?? document.body
 }
 
 /**
@@ -32,7 +24,7 @@ export default function Popover({ open, anchorRef, onClose, align = 'start', cla
   })
 
   useLayoutEffect(() => {
-    if (open) setContainer(containerFor(anchorRef.current))
+    if (open) setContainer(floatingContainer(anchorRef.current))
     else setPos(null)
   }, [open, anchorRef])
 
@@ -48,21 +40,7 @@ export default function Popover({ open, anchorRef, onClose, align = 'start', cla
     const anchor = anchorRef.current
     const panel = panelRef.current
     if (!anchor || !panel) return
-    const a = anchor.getBoundingClientRect()
-    const h = panel.offsetHeight
-    const w = panel.offsetWidth
-    const below = window.innerHeight - a.bottom
-    const flip = below < h + GAP + EDGE && a.top > below
-    const top = flip ? a.top - h - GAP : a.bottom + GAP
-    const want = align === 'end' ? a.right - w : a.left
-    const left = Math.max(EDGE, Math.min(want, window.innerWidth - w - EDGE))
-    const parent = panel.offsetParent ?? document.body
-    const p = parent.getBoundingClientRect()
-    setPos({
-      top: top - p.top - parent.clientTop + (parent === document.body ? 0 : parent.scrollTop),
-      left: left - p.left - parent.clientLeft + (parent === document.body ? 0 : parent.scrollLeft),
-      placement: flip ? 'top' : 'bottom',
-    })
+    setPos(placeFloating(anchor, panel, { side: 'bottom', align }))
   }, [anchorRef, align])
 
   useLayoutEffect(() => {

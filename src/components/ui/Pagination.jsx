@@ -1,6 +1,7 @@
 import { Icon } from '@iconify/react'
 import clsx from 'clsx'
 import Select from '@/components/ui/Select'
+import Tooltip from '@/components/ui/Tooltip'
 
 // 1 … 4 5 6 … 12
 function pageItems(page, totalPages) {
@@ -66,15 +67,17 @@ export default function Pagination({ meta, onPageChange, onPageSizeChange, pageS
 
         {totalPages > 1 && (
           <div className="flex items-center gap-1">
-            <button
-              type="button"
-              className={clsx(pageButton, 'text-fg-muted hover:bg-surface-hover hover:text-fg')}
-              disabled={page <= 1}
-              onClick={() => onPageChange(page - 1)}
-              aria-label="Previous page"
-            >
-              <Icon icon="lucide:chevron-left" width="16" height="16" aria-hidden />
-            </button>
+            <Tooltip content="Previous page">
+              <button
+                type="button"
+                className={clsx(pageButton, 'text-fg-muted hover:bg-surface-hover hover:text-fg')}
+                disabled={page <= 1}
+                onClick={() => onPageChange(page - 1)}
+                aria-label="Previous page"
+              >
+                <Icon icon="lucide:chevron-left" width="16" height="16" aria-hidden />
+              </button>
+            </Tooltip>
             {pageItems(page, totalPages).map((item) =>
               typeof item === 'number' ? (
                 <button
@@ -100,15 +103,17 @@ export default function Pagination({ meta, onPageChange, onPageSizeChange, pageS
                 </span>
               ),
             )}
-            <button
-              type="button"
-              className={clsx(pageButton, 'text-fg-muted hover:bg-surface-hover hover:text-fg')}
-              disabled={page >= totalPages}
-              onClick={() => onPageChange(page + 1)}
-              aria-label="Next page"
-            >
-              <Icon icon="lucide:chevron-right" width="16" height="16" aria-hidden />
-            </button>
+            <Tooltip content="Next page">
+              <button
+                type="button"
+                className={clsx(pageButton, 'text-fg-muted hover:bg-surface-hover hover:text-fg')}
+                disabled={page >= totalPages}
+                onClick={() => onPageChange(page + 1)}
+                aria-label="Next page"
+              >
+                <Icon icon="lucide:chevron-right" width="16" height="16" aria-hidden />
+              </button>
+            </Tooltip>
           </div>
         )}
       </div>
