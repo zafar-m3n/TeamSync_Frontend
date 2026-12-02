@@ -10,6 +10,9 @@ import { useCreateDepartment, useUpdateDepartment } from '@/hooks/useDepartments
 import { useEmployees } from '@/hooks/useEmployees'
 import { formatEmployeeOption, toEmployeeOption } from '@/components/form/employeeOption'
 
+// Matches the backend rule (INVALID_DEPARTMENT_HEAD).
+const DEPARTMENT_HEAD_ROLES = ['HR', 'Manager']
+
 const schema = z.object({
   name: z
     .string()
@@ -24,8 +27,13 @@ export default function DepartmentFormModal({ department, onClose }) {
   const updateMutation = useUpdateDepartment()
   const mutation = isEdit ? updateMutation : createMutation
 
-  const { data: empData } = useEmployees({ page: 1, limit: 200 })
+  const { data: empData } = useEmployees({ page: 1, limit: 200, role: DEPARTMENT_HEAD_ROLES.join(',') })
   const headOptions = (empData?.rows ?? []).map(toEmployeeOption)
+  // Keep a current head whose role has since changed, so editing the name doesn't drop them.
+  const currentHead = department?.departmentHead
+  if (currentHead && !headOptions.some((o) => o.value === currentHead.id)) {
+    headOptions.unshift(toEmployeeOption(currentHead))
+  }
 
   const {
     register,
