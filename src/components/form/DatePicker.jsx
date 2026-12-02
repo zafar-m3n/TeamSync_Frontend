@@ -121,10 +121,11 @@ function PickerShell({ fieldProps, label, hasValue, placeholder, clearable, onCl
 
 // Single date. value / onChange are YYYY-MM-DD strings ('' when empty).
 // `withDropdownNav` adds month/year selects; `fromYear` / `toYear` bound them
-// (defaults 1950 to next year).
+// (defaults 1950 to next year). `defaultMonth` (YYYY-MM-DD) is where an empty field opens.
 export function DateField({
   value,
   onChange,
+  defaultMonth,
   placeholder = 'Select a date',
   clearable = false,
   withDropdownNav = false,
@@ -144,6 +145,7 @@ export function DateField({
   const today = new Date()
   const openMonth =
     selected ??
+    parseYmd(defaultMonth) ??
     (today.getFullYear() > lastYear ? new Date(lastYear, 11) : today.getFullYear() < firstYear ? new Date(firstYear, 0) : undefined)
 
   return (

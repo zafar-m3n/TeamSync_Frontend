@@ -16,15 +16,33 @@ export function useHolidays(year, enabled = true) {
   })
 }
 
+const count = (n, noun) => `${n} ${noun}${n === 1 ? '' : 's'}`
+
+// "Holiday added · 3 leave requests adjusted · 1 absence cleared"
+const describeImpact = (message, impact) =>
+  [
+    message,
+    impact?.leaveRequestsAdjusted && `${count(impact.leaveRequestsAdjusted, 'leave request')} adjusted`,
+    impact?.absencesCleared && `${count(impact.absencesCleared, 'absence')} cleared`,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
+// Holiday changes can move leave balances and day counts, so those refresh too.
+// Errors with field details are shown on the form instead of a toast.
 const useHolidayMutation = (mutationFn, message) => {
   const qc = useQueryClient()
   return useMutation({
     mutationFn,
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['holidays'] })
-      toast.success(message)
+    onSuccess: (res) => {
+      for (const queryKey of [['holidays'], ['leave-requests'], ['leave-balances']]) {
+        qc.invalidateQueries({ queryKey })
+      }
+      toast.success(describeImpact(message, res?.data?.impact))
     },
-    onError: (error) => toast.error(error.message),
+    onError: (error) => {
+      if (!error.details?.length) toast.error(error.message)
+    },
   })
 }
 

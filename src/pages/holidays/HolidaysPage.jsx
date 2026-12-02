@@ -8,7 +8,7 @@ import Button from '@/components/ui/Button'
 import IconButton from '@/components/ui/IconButton'
 import { useHolidays, useDeleteHoliday } from '@/hooks/useHolidays'
 import HolidayFormModal from '@/pages/holidays/components/HolidayFormModal'
-import { formatHolidayDate } from '@/pages/holidays/utils/formatHolidayDate'
+import { formatHolidayRange } from '@/pages/holidays/utils/formatHolidayRange'
 
 const CURRENT_YEAR = new Date().getFullYear()
 const YEAR_OPTIONS = [CURRENT_YEAR + 1, CURRENT_YEAR, CURRENT_YEAR - 1].map((y) => ({
@@ -17,7 +17,7 @@ const YEAR_OPTIONS = [CURRENT_YEAR + 1, CURRENT_YEAR, CURRENT_YEAR - 1].map((y) 
 }))
 
 const columns = [
-  { key: 'date', header: 'Date', className: 'whitespace-nowrap tabular-nums text-fg-muted', render: (h) => formatHolidayDate(h.date) },
+  { key: 'dates', header: 'Dates', className: 'whitespace-nowrap tabular-nums text-fg-muted', render: (h) => formatHolidayRange(h) },
   { key: 'name', header: 'Name', className: 'font-medium' },
 ]
 
@@ -87,7 +87,7 @@ export default function HolidaysPage() {
         onConfirm={() => deleteMutation.mutate(deleteTarget.id, { onSuccess: () => setDeleteTarget(null) })}
       >
         <p>
-          Delete <strong className="font-semibold text-fg">{shownDelete?.name}</strong> ({formatHolidayDate(shownDelete?.date)})? This
+          Delete <strong className="font-semibold text-fg">{shownDelete?.name}</strong> ({formatHolidayRange(shownDelete)})? This
           can&rsquo;t be undone.
         </p>
       </ConfirmDialog>

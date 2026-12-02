@@ -5,7 +5,7 @@ import EmptyState from '@/components/ui/EmptyState'
 import ErrorState from '@/components/ui/ErrorState'
 import { describeError } from '@/lib/errors'
 import { useHolidays } from '@/hooks/useHolidays'
-import { formatHolidayDate } from '@/pages/holidays/utils/formatHolidayDate'
+import { formatHolidayRange } from '@/pages/holidays/utils/formatHolidayRange'
 
 // Read-only list for anyone with holidays.view.
 export default function HolidayList({ year }) {
@@ -33,9 +33,9 @@ export default function HolidayList({ year }) {
       ) : (
         <ul className="divide-y divide-line text-sm">
           {holidays.map((h) => (
-            <li key={h.id} className="flex justify-between gap-4 px-5 py-2.5">
+            <li key={h.id} className="flex flex-col gap-0.5 px-5 py-2.5">
               <span className="font-medium text-fg">{h.name}</span>
-              <span className="whitespace-nowrap tabular-nums text-fg-muted">{formatHolidayDate(h.date)}</span>
+              <span className="tabular-nums text-fg-muted">{formatHolidayRange(h)}</span>
             </li>
           ))}
         </ul>
