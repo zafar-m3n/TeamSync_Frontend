@@ -6,6 +6,8 @@ import FormField from '@/components/form/FormField'
 import Input from '@/components/form/Input'
 import Button from '@/components/ui/Button'
 import { useRecordActual } from '@/hooks/useRecordActual'
+import clsx from 'clsx'
+import { GOAL_TEXT } from '@/pages/goals/utils/goalColumns'
 
 const schema = z.object({
   actualValue: z.coerce.number().min(0, 'Cannot be negative'),
@@ -58,7 +60,7 @@ export default function RecordActualModal({ goal, onClose }) {
         noValidate
       >
         <div className="rounded-lg border border-line bg-surface-subtle px-4 py-3">
-          <p className="truncate text-sm font-medium text-fg">{goal.title}</p>
+          <p className={clsx('text-sm font-medium text-fg', GOAL_TEXT)}>{goal.title}</p>
           <dl className="mt-2 flex gap-6 text-sm">
             <div>
               <dt className="text-xs text-fg-muted">Target</dt>

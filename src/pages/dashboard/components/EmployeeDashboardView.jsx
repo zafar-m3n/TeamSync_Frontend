@@ -5,9 +5,11 @@ import { useAuth } from '@/store/useAuth'
 import ClockPanel from '@/pages/attendance/components/ClockPanel'
 import { CardLink, GoalProgress, Panel } from '@/pages/dashboard/components/DashboardParts'
 import { fmt } from '@/pages/dashboard/utils/dashboardFormat'
+import clsx from 'clsx'
+import { GOAL_TEXT } from '@/pages/goals/utils/goalColumns'
 
 const goalColumns = [
-  { key: 'title', header: 'Goal', className: 'font-medium', render: (g) => g.title || '—' },
+  { key: 'title', header: 'Goal', className: clsx('font-medium', GOAL_TEXT), render: (g) => g.title || '—' },
   { key: 'targetDate', header: 'Target date', className: 'whitespace-nowrap tabular-nums', render: (g) => fmt(g.targetDate, 'PP') },
   { key: 'progress', header: 'Progress', render: (g) => <GoalProgress goal={g} />, className: 'min-w-36' },
 ]

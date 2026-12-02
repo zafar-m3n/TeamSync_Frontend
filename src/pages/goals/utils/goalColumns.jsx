@@ -1,4 +1,5 @@
 import { format } from 'date-fns'
+import clsx from 'clsx'
 import ProgressBar from '@/components/ui/ProgressBar'
 
 function fmtDate(value) {
@@ -9,13 +10,20 @@ function fmtDate(value) {
 
 const pct = (value) => Number(value) || 0
 
+// Goal text is never cut off: it wraps (long words too) and keeps the writer's line breaks.
+export const GOAL_TEXT = 'whitespace-pre-line [overflow-wrap:anywhere]'
+
 // Columns shared by My, Team and All Goals; `withEmployee` adds the Employee column first.
 export function goalColumns({ withEmployee = false } = {}) {
   return [
     ...(withEmployee
       ? [{ key: 'employee', header: 'Employee', className: 'whitespace-nowrap font-medium', render: (g) => g.employee?.fullName ?? '—' }]
       : []),
-    { key: 'title', header: 'Title', className: withEmployee ? 'min-w-32' : 'min-w-32 font-medium' },
+    {
+      key: 'title',
+      header: 'Title',
+      className: clsx('min-w-40 max-w-xs', GOAL_TEXT, !withEmployee && 'font-medium'),
+    },
     { key: 'targetDate', header: 'Target Date', className: 'whitespace-nowrap tabular-nums', render: (g) => fmtDate(g.targetDate) },
     { key: 'numericTarget', header: 'Numeric Target', align: 'right', className: 'tabular-nums' },
     {
@@ -40,15 +48,8 @@ export function goalColumns({ withEmployee = false } = {}) {
     {
       key: 'description',
       header: 'Description',
-      className: 'text-fg-muted',
-      render: (g) =>
-        g.description ? (
-          <span title={g.description} className="block max-w-48 truncate">
-            {g.description}
-          </span>
-        ) : (
-          <span className="text-fg-subtle">—</span>
-        ),
+      className: clsx('min-w-48 max-w-sm text-fg-muted', GOAL_TEXT),
+      render: (g) => g.description || <span className="text-fg-subtle">—</span>,
     },
   ]
 }
