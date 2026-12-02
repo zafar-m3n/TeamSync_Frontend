@@ -7,7 +7,7 @@ import { DateField } from '@/components/form/DatePicker'
 import { DOB_FROM_YEAR, DOB_TO_YEAR, GENDER_OPTIONS } from '@/pages/employees/form/employeeFormSchema'
 import Subheading from '@/pages/employees/form/Subheading'
 
-export default function AccountStep({ form, mode, roleOptions, roleLocked }) {
+export default function AccountStep({ form, mode, employeeCode, roleOptions, roleLocked }) {
   const {
     register,
     control,
@@ -75,10 +75,9 @@ export default function AccountStep({ form, mode, roleOptions, roleLocked }) {
           </FormField>
           <FormField
             label="Employee Code"
-            required
-            error={errors.employeeCode?.message}
+            hint={mode === 'create' ? 'Assigned automatically when you save.' : undefined}
           >
-            <Input placeholder="Enter employee code, e.g. EMP-001" {...register('employeeCode')} />
+            <Input readOnly value={employeeCode ?? ''} placeholder="Loading…" />
           </FormField>
           <FormField
             label="Date of Birth"

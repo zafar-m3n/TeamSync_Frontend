@@ -14,7 +14,7 @@ import { toast } from '@/hooks/useToast'
 import { useRoles } from '@/hooks/useRoles'
 import { useDepartments } from '@/hooks/useDepartments'
 import { useShifts, shiftOption } from '@/hooks/useShifts'
-import { useCreateEmployee } from '@/hooks/useEmployees'
+import { useCreateEmployee, useNextEmployeeCode } from '@/hooks/useEmployees'
 import { useEmployee, useUpdateEmployee } from '@/hooks/useEmployee'
 import ContactFields from '@/pages/employees/components/ContactFields'
 import BankingFields from '@/pages/employees/components/BankingFields'
@@ -43,6 +43,7 @@ export default function EmployeeFormPage({ mode }) {
     useEmployee(isEdit ? employeeId : undefined)
 
   const { data: roles = [] } = useRoles()
+  const { data: nextCode } = useNextEmployeeCode({ enabled: !isEdit })
   const { data: deptData } = useDepartments({ page: 1, limit: 200 })
   const departments = deptData?.rows ?? []
   const { data: shifts = [], isLoading: shiftsLoading } = useShifts({ enabled: canAssignShift })
@@ -107,8 +108,6 @@ export default function EmployeeFormPage({ mode }) {
     const onError = (error) => {
       if (error?.code === 'EMAIL_TAKEN') {
         setError('email', { message: error.message })
-      } else if (error?.code === 'EMPLOYEE_CODE_TAKEN') {
-        setError('employeeCode', { message: error.message })
       } else if (error?.code?.startsWith('TERMINATION_')) {
         setError('terminationDate', { message: error.message })
         wizard.goTo(2)
@@ -130,8 +129,9 @@ export default function EmployeeFormPage({ mode }) {
       )
     } else {
       createMutation.mutate(payload, {
-        onSuccess: () => {
-          toast.success('Employee created')
+        onSuccess: (res) => {
+          const code = res?.data?.employee?.employeeCode
+          toast.success(code ? `Employee created as ${code}` : 'Employee created')
           navigate(`/employees`)
         },
         onError,
@@ -195,7 +195,13 @@ export default function EmployeeFormPage({ mode }) {
         <form onSubmit={submit} className="mt-8" noValidate>
           <div ref={stepRef}>
             {currentStep === 1 && (
-              <AccountStep form={form} mode={mode} roleOptions={roleOptions} roleLocked={roleLocked} />
+              <AccountStep
+                form={form}
+                mode={mode}
+                employeeCode={isEdit ? employee?.employeeCode : nextCode}
+                roleOptions={roleOptions}
+                roleLocked={roleLocked}
+              />
             )}
 
             {currentStep === 2 && (

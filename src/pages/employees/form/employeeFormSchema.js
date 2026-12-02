@@ -65,7 +65,6 @@ export function buildSchema(mode) {
       .int()
       .positive('Role is required'),
     fullName: z.string().trim().min(1, 'Full name is required'),
-    employeeCode: z.string().trim().min(1, 'Employee code is required'),
     dob: optionalStr.refine(
       (d) => !d || (Number(d.slice(0, 4)) >= DOB_FROM_YEAR && Number(d.slice(0, 4)) <= DOB_TO_YEAR),
       `Year must be between ${DOB_FROM_YEAR} and ${DOB_TO_YEAR}`,
@@ -96,8 +95,8 @@ export function stepFields(mode) {
   return {
     1:
       mode === 'create'
-        ? ['email', 'initialPassword', 'roleId', 'fullName', 'employeeCode', 'dob', 'gender', 'phone']
-        : ['email', 'roleId', 'fullName', 'employeeCode', 'dob', 'gender', 'phone'],
+        ? ['email', 'initialPassword', 'roleId', 'fullName', 'dob', 'gender', 'phone']
+        : ['email', 'roleId', 'fullName', 'dob', 'gender', 'phone'],
     2: ['departmentId', 'shiftId', 'designation', 'dateOfJoining', 'employmentType', 'employmentStatus', 'terminationDate', 'managerId'],
     3: CONTACT_KEYS.map((k) => `contact.${k}`),
     4: BANKING_KEYS.map((k) => `banking.${k}`),
@@ -112,7 +111,6 @@ export function emptyFormValues(mode) {
     ...(mode === 'create' ? { initialPassword: '' } : {}),
     roleId: undefined,
     fullName: '',
-    employeeCode: '',
     dob: '',
     gender: '',
     phone: '',
@@ -138,7 +136,6 @@ export function toFormValues(emp) {
     email: emp.email ?? '',
     roleId: emp.role?.id ?? emp.roleId ?? undefined,
     fullName: emp.fullName ?? '',
-    employeeCode: emp.employeeCode ?? '',
     dob: (emp.dob ?? '').slice(0, 10),
     gender: emp.gender ?? '',
     phone: emp.phone ?? '',
@@ -192,7 +189,6 @@ export function buildPayload(values, { mode, dirtyFields, canAssignShift = false
     ...(mode === 'create' ? { initialPassword: values.initialPassword } : {}),
     roleId: values.roleId,
     fullName: values.fullName,
-    employeeCode: values.employeeCode,
     dob: values.dob,
     gender: values.gender,
     phone: values.phone,

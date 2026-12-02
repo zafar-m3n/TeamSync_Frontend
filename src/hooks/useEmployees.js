@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { getEmployees, createEmployee, deleteEmployee } from '@/services/employeeService'
+import { getEmployees, getNextEmployeeCode, createEmployee, deleteEmployee } from '@/services/employeeService'
 import { toast } from '@/hooks/useToast'
 
 export function useEmployees(params) {
@@ -7,6 +7,16 @@ export function useEmployees(params) {
     queryKey: ['employees', params],
     queryFn: () => getEmployees(params),
     select: (res) => ({ rows: res.data ?? [], meta: res.meta ?? null }),
+  })
+}
+
+// Preview of the code the next new employee will get; the server assigns the real one on save.
+export function useNextEmployeeCode({ enabled = true } = {}) {
+  return useQuery({
+    queryKey: ['employees', 'next-code'],
+    queryFn: getNextEmployeeCode,
+    select: (res) => res.data?.employeeCode ?? '',
+    enabled,
   })
 }
 

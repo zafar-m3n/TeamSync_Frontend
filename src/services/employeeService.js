@@ -2,6 +2,7 @@ import api from "@/lib/axios";
 
 export const getMyProfile = () => api.get("/employees/me");
 export const getEmployees = (params) => api.get("/employees", { params });
+export const getNextEmployeeCode = () => api.get("/employees/next-code");
 export const getMyTeam = () => api.get("/employees/team");
 export const getEmployee = (id) => api.get(`/employees/${id}`);
 export const createEmployee = (data) => api.post("/employees", data);
