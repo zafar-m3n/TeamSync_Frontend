@@ -10,17 +10,19 @@ import { useDeleteShift } from '@/hooks/useShift'
 import ShiftFormModal from '@/pages/departments-shifts/components/ShiftFormModal'
 import AssignShiftDialog from '@/pages/departments-shifts/components/AssignShiftDialog'
 import { useAuth } from '@/store/useAuth'
+import Value from '@/components/ui/Value'
+import { NOT_AVAILABLE } from '@/lib/display'
 
 const DAY_ORDER = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 function formatDays(days) {
-  if (!days?.length) return '—'
+  if (!days?.length) return NOT_AVAILABLE
   return DAY_ORDER.filter((d) => days.includes(d)).join(', ')
 }
 
 // Seven day pills with the working ones filled; the text list is kept for screen readers.
 function WorkingDays({ days }) {
-  if (!days?.length) return <span className="text-fg-subtle">—</span>
+  if (!days?.length) return <Value />
   return (
     <>
       <span className="sr-only">{formatDays(days)}</span>
@@ -44,7 +46,7 @@ function WorkingDays({ days }) {
   )
 }
 
-const hhmm = (t) => (t ?? '').slice(0, 5) || '—'
+const hhmm = (t) => (t ?? '').slice(0, 5) || NOT_AVAILABLE
 
 const columns = [
   { key: 'name', header: 'Name', className: 'font-medium' },

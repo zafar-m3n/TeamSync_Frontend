@@ -1,6 +1,7 @@
 import { Icon } from '@iconify/react'
 import Table from '@/components/ui/Table'
 import { useRoles } from '@/hooks/useRoles'
+import Value from '@/components/ui/Value'
 
 const columns = [
   {
@@ -16,7 +17,7 @@ const columns = [
       </span>
     ),
   },
-  { key: 'description', header: 'Description', className: 'text-fg-muted', render: (r) => r.description || <span className="text-fg-subtle">—</span> },
+  { key: 'description', header: 'Description', className: 'text-fg-muted', render: (r) => <Value value={r.description} /> },
   { key: 'userCount', header: 'Users', align: 'right', className: 'tabular-nums' },
 ]
 

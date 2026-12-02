@@ -16,13 +16,14 @@ import DeleteDocumentModal from '@/pages/training/components/DeleteDocumentModal
 import UploadDocumentModal from '@/pages/training/components/UploadDocumentModal'
 import AssignDocumentModal from '@/pages/training/components/AssignDocumentModal'
 import TrainingDocTitle from '@/pages/training/components/TrainingDocTitle'
+import Value from '@/components/ui/Value'
 
 const LIMIT = 10
 
 const columns = [
   { key: 'title', header: 'Title', render: (d) => <TrainingDocTitle title={d.title} mimeType={d.mimeType} /> },
-  { key: 'category', header: 'Category', render: (d) => d.category?.name ?? '—' },
-  { key: 'uploadedBy', header: 'Uploaded By', render: (d) => d.uploadedByUser?.employee?.fullName ?? '—' },
+  { key: 'category', header: 'Category', render: (d) => <Value value={d.category?.name} /> },
+  { key: 'uploadedBy', header: 'Uploaded By', render: (d) => <Value value={d.uploadedByUser?.employee?.fullName} /> },
   { key: 'uploaded', header: 'Uploaded', className: 'whitespace-nowrap tabular-nums text-fg-muted', render: (d) => fmtDate(d.uploadDate ?? d.createdAt) },
 ]
 

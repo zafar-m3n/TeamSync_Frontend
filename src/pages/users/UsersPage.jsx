@@ -13,6 +13,7 @@ import { useRoles } from '@/hooks/useRoles'
 import { useUsers } from '@/hooks/useUsers'
 import { useUpdateUserStatus } from '@/hooks/useUpdateUserStatus'
 import ResetPasswordModal from '@/pages/users/components/ResetPasswordModal'
+import Value from '@/components/ui/Value'
 
 const LIMIT = 10
 
@@ -33,7 +34,7 @@ const columns = [
       </span>
     ),
   },
-  { key: 'role', header: 'Role', render: (u) => (u.role?.name ? <Badge tone="neutral">{u.role.name}</Badge> : '—') },
+  { key: 'role', header: 'Role', render: (u) => (u.role?.name ? <Badge tone="neutral">{u.role.name}</Badge> : <Value />) },
   {
     key: 'status',
     header: 'Status',

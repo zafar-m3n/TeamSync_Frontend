@@ -6,10 +6,11 @@ import { LIMIT } from '@/pages/leave/utils/leaveRequestList'
 import LeaveStatusBadge from '@/pages/leave/components/LeaveStatusBadge'
 import LeaveBalanceChip from '@/pages/leave/components/LeaveBalanceChip'
 import LeaveRequestActions from '@/pages/leave/components/LeaveRequestActions'
+import Value from '@/components/ui/Value'
 
 const columns = [
-  { key: 'employee', header: 'Employee', className: 'font-medium', render: (r) => r.employee?.fullName ?? '—' },
-  { key: 'leaveType', header: 'Leave Type', render: (r) => r.leaveType?.name ?? '—' },
+  { key: 'employee', header: 'Employee', className: 'font-medium', render: (r) => <Value value={r.employee?.fullName} /> },
+  { key: 'leaveType', header: 'Leave Type', render: (r) => <Value value={r.leaveType?.name} /> },
   { key: 'dates', header: 'Dates', className: 'whitespace-nowrap tabular-nums', render: datesLabel },
   { key: 'days', header: 'Days', align: 'right', className: 'tabular-nums' },
   { key: 'status', header: 'Status', render: (r) => <LeaveStatusBadge status={r.status} /> },

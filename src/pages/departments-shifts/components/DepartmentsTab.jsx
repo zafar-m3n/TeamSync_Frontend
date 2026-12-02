@@ -8,6 +8,7 @@ import Input from '@/components/form/Input'
 import { useDepartments, useDeleteDepartment } from '@/hooks/useDepartments'
 import { useDebouncedFilter, useListFilters } from '@/hooks/useListFilters'
 import DepartmentFormModal from '@/pages/departments-shifts/components/DepartmentFormModal'
+import Value from '@/components/ui/Value'
 
 const LIMIT = 10
 
@@ -16,7 +17,7 @@ const columns = [
   {
     key: 'head',
     header: 'Department Head',
-    render: (d) => d.departmentHead?.fullName ?? <span className="text-fg-subtle">—</span>,
+    render: (d) => <Value value={d.departmentHead?.fullName} />,
   },
 ]
 

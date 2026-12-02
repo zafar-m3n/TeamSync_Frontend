@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { format } from 'date-fns'
 import { Icon } from '@iconify/react'
 import Table from '@/components/ui/Table'
 import Button from '@/components/ui/Button'
@@ -13,6 +12,7 @@ import FileActions from '@/components/ui/FileActions'
 import { toast } from '@/hooks/useToast'
 import { useUploadDocument, useDeleteDocument } from '@/hooks/useEmployee'
 import { documentDownloadUrl } from '@/services/employeeService'
+import { displayDate } from '@/lib/display'
 
 const ALLOWED_TYPES = [
   'application/pdf',
@@ -34,9 +34,7 @@ function validateFile(file) {
 }
 
 function fmtDate(value) {
-  if (!value) return '—'
-  const d = new Date(value)
-  return Number.isNaN(d.getTime()) ? '—' : format(d, 'PP')
+  return displayDate(value)
 }
 
 const columns = [

@@ -3,10 +3,11 @@ import FileActions from '@/components/ui/FileActions'
 import { trainingDocumentDownloadUrl } from '@/services/trainingDocumentService'
 import { useAssignedTraining } from '@/hooks/useAssignedTraining'
 import TrainingDocTitle from '@/pages/training/components/TrainingDocTitle'
+import Value from '@/components/ui/Value'
 
 const columns = [
   { key: 'title', header: 'Title', render: (d) => <TrainingDocTitle title={d.title} mimeType={d.mimeType} /> },
-  { key: 'category', header: 'Category', render: (d) => d.category?.name ?? '—' },
+  { key: 'category', header: 'Category', render: (d) => <Value value={d.category?.name} /> },
   {
     key: 'description',
     header: 'Description',
@@ -17,7 +18,7 @@ const columns = [
           {d.description}
         </span>
       ) : (
-        <span className="text-fg-subtle">—</span>
+        <Value />
       ),
   },
 ]

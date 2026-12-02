@@ -11,11 +11,12 @@ import { useAllAttendance } from '@/hooks/useAllAttendance'
 import AttendanceStatusBadge from '@/pages/attendance/components/AttendanceStatusBadge'
 import AttendanceEditModal from '@/pages/attendance/components/AttendanceEditModal'
 import { fmtDate, fmtTime } from '@/pages/attendance/utils/attendanceFormat'
+import Value from '@/components/ui/Value'
 
 const LIMIT = 10
 
 const columns = [
-  { key: 'employee', header: 'Employee', className: 'font-medium', render: (r) => r.employee?.fullName ?? '—' },
+  { key: 'employee', header: 'Employee', className: 'font-medium', render: (r) => <Value value={r.employee?.fullName} /> },
   { key: 'date', header: 'Date', className: 'whitespace-nowrap tabular-nums', render: (r) => fmtDate(r.date) },
   { key: 'status', header: 'Status', render: (r) => <AttendanceStatusBadge status={r.status} isManualOverride={r.isManualOverride} /> },
   { key: 'clockIn', header: 'Clock In', className: 'tabular-nums', render: (r) => fmtTime(r.clockIn) },

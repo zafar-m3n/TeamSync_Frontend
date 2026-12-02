@@ -8,13 +8,14 @@ import WorkforceCards from '@/pages/dashboard/components/WorkforceSection'
 import { CardLink, Panel } from '@/pages/dashboard/components/DashboardParts'
 import { fmt } from '@/pages/dashboard/utils/dashboardFormat'
 import { CountUp } from '@/hooks/useMotion'
+import Value from '@/components/ui/Value'
 
 const attendanceTone = { Present: 'success', Late: 'warning', Absent: 'danger' }
 const attendanceIcon = { Present: 'lucide:user-check', Late: 'lucide:clock-alert', Absent: 'lucide:user-x' }
 
 const leaveColumns = [
-  { key: 'employee', header: 'Employee', className: 'font-medium', render: (r) => r.employee?.fullName ?? '—' },
-  { key: 'leaveType', header: 'Leave type', render: (r) => r.leaveType?.name ?? '—' },
+  { key: 'employee', header: 'Employee', className: 'font-medium', render: (r) => <Value value={r.employee?.fullName} /> },
+  { key: 'leaveType', header: 'Leave type', render: (r) => <Value value={r.leaveType?.name} /> },
   {
     key: 'dates',
     header: 'Dates',
@@ -33,15 +34,15 @@ const departmentColumns = [
 ]
 
 const upcomingLeaveColumns = [
-  { key: 'employee', header: 'Employee', className: 'font-medium', render: (r) => r.employee?.fullName ?? '—' },
-  { key: 'leaveType', header: 'Leave type', render: (r) => r.leaveType?.name ?? '—' },
+  { key: 'employee', header: 'Employee', className: 'font-medium', render: (r) => <Value value={r.employee?.fullName} /> },
+  { key: 'leaveType', header: 'Leave type', render: (r) => <Value value={r.leaveType?.name} /> },
   { key: 'startDate', header: 'Start date', className: 'whitespace-nowrap tabular-nums', render: (r) => fmt(r.startDate, 'PP') },
 ]
 
 const newHireColumns = [
-  { key: 'employee', header: 'Employee', className: 'font-medium', render: (r) => r.fullName ?? '—' },
-  { key: 'employeeCode', header: 'Employee code', render: (r) => r.employeeCode ?? '—' },
-  { key: 'designation', header: 'Designation', render: (r) => r.designation ?? '—' },
+  { key: 'employee', header: 'Employee', className: 'font-medium', render: (r) => <Value value={r.fullName} /> },
+  { key: 'employeeCode', header: 'Employee code', render: (r) => <Value value={r.employeeCode} /> },
+  { key: 'designation', header: 'Designation', render: (r) => <Value value={r.designation} /> },
 ]
 
 export default function AdminDashboardView({ data }) {

@@ -14,6 +14,7 @@ import DeleteDocumentModal from '@/pages/training/components/DeleteDocumentModal
 import RemoveAssignmentModal from '@/pages/training/components/RemoveAssignmentModal'
 import TrainingDocTitle from '@/pages/training/components/TrainingDocTitle'
 import { fmtDate, renderTarget } from '@/pages/training/utils/trainingFormat'
+import Value from '@/components/ui/Value'
 
 const LIMIT = 10
 
@@ -24,7 +25,7 @@ const TABS = [
 
 const documentColumns = [
   { key: 'title', header: 'Title', render: (d) => <TrainingDocTitle title={d.title} mimeType={d.mimeType} /> },
-  { key: 'category', header: 'Category', render: (d) => d.category?.name ?? '—' },
+  { key: 'category', header: 'Category', render: (d) => <Value value={d.category?.name} /> },
   {
     key: 'description',
     header: 'Description',
@@ -35,7 +36,7 @@ const documentColumns = [
           {d.description}
         </span>
       ) : (
-        <span className="text-fg-subtle">—</span>
+        <Value />
       ),
   },
   { key: 'uploaded', header: 'Uploaded', className: 'whitespace-nowrap tabular-nums text-fg-muted', render: (d) => fmtDate(d.uploadDate ?? d.createdAt) },
@@ -89,7 +90,7 @@ function MyDocumentsTab() {
 }
 
 const assignmentColumns = [
-  { key: 'document', header: 'Document', className: 'font-medium', render: (a) => a.document?.title ?? '—' },
+  { key: 'document', header: 'Document', className: 'font-medium', render: (a) => <Value value={a.document?.title} /> },
   { key: 'target', header: 'Target', render: renderTarget },
   { key: 'assigned', header: 'Assigned', className: 'whitespace-nowrap tabular-nums text-fg-muted', render: (a) => fmtDate(a.assignedDate ?? a.createdAt) },
 ]

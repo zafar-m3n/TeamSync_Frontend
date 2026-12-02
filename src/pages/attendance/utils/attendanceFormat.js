@@ -1,13 +1,9 @@
-import { format } from 'date-fns'
+import { displayDate } from '@/lib/display'
 
 export function fmtDate(value) {
-  if (!value) return '—'
-  const d = new Date(value)
-  return Number.isNaN(d.getTime()) ? '—' : format(d, 'PP')
+  return displayDate(value)
 }
 
 export function fmtTime(value) {
-  if (!value) return '—'
-  const d = new Date(value)
-  return Number.isNaN(d.getTime()) ? '—' : format(d, 'p')
+  return displayDate(value, 'p')
 }

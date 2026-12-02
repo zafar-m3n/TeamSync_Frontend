@@ -8,11 +8,12 @@ import { useMyTeam } from '@/hooks/useMyTeam'
 import AttendanceStatusBadge from '@/pages/attendance/components/AttendanceStatusBadge'
 import OverrideAttendanceModal from '@/pages/attendance/components/OverrideAttendanceModal'
 import { fmtTime } from '@/pages/attendance/utils/attendanceFormat'
+import Value from '@/components/ui/Value'
 
 const LIMIT = 20
 
 const columns = [
-  { key: 'employee', header: 'Employee', className: 'font-medium', render: (r) => r.employee?.fullName ?? '—' },
+  { key: 'employee', header: 'Employee', className: 'font-medium', render: (r) => <Value value={r.employee?.fullName} /> },
   { key: 'status', header: 'Status', render: (r) => <AttendanceStatusBadge status={r.status} isManualOverride={r.isManualOverride} /> },
   { key: 'clockIn', header: 'Clock In', className: 'tabular-nums', render: (r) => fmtTime(r.clockIn) },
   { key: 'clockOut', header: 'Clock Out', className: 'tabular-nums', render: (r) => fmtTime(r.clockOut) },

@@ -6,13 +6,14 @@ import { useListFilters } from '@/hooks/useListFilters'
 import { fmtDate, renderTarget } from '@/pages/training/utils/trainingFormat'
 import AssignmentFilters from '@/pages/training/components/AssignmentFilters'
 import RemoveAssignmentModal from '@/pages/training/components/RemoveAssignmentModal'
+import Value from '@/components/ui/Value'
 
 const LIMIT = 10
 
 const columns = [
-  { key: 'document', header: 'Document', className: 'font-medium', render: (a) => a.document?.title ?? '—' },
+  { key: 'document', header: 'Document', className: 'font-medium', render: (a) => <Value value={a.document?.title} /> },
   { key: 'target', header: 'Target', render: renderTarget },
-  { key: 'assignedBy', header: 'Assigned By', render: (a) => a.assignedByUser?.employee?.fullName ?? '—' },
+  { key: 'assignedBy', header: 'Assigned By', render: (a) => <Value value={a.assignedByUser?.employee?.fullName} /> },
   { key: 'assigned', header: 'Assigned', className: 'whitespace-nowrap tabular-nums text-fg-muted', render: (a) => fmtDate(a.assignedDate ?? a.createdAt) },
 ]
 

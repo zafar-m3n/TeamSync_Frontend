@@ -8,6 +8,7 @@ import Button from '@/components/ui/Button'
 import { useRecordActual } from '@/hooks/useRecordActual'
 import clsx from 'clsx'
 import { GOAL_TEXT } from '@/pages/goals/utils/goalColumns'
+import Value from '@/components/ui/Value'
 
 const schema = z.object({
   actualValue: z.coerce.number().min(0, 'Cannot be negative'),
@@ -68,7 +69,7 @@ export default function RecordActualModal({ goal, onClose }) {
             </div>
             <div>
               <dt className="text-xs text-fg-muted">Current</dt>
-              <dd className="font-display text-lg font-semibold tabular-nums text-fg">{goal.actualValue ?? '—'}</dd>
+              <dd className="font-display text-lg font-semibold tabular-nums text-fg"><Value value={goal.actualValue} /></dd>
             </div>
           </dl>
         </div>

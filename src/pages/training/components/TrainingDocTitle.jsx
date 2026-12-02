@@ -1,5 +1,6 @@
 import { Icon } from '@iconify/react'
 import clsx from 'clsx'
+import Value from '@/components/ui/Value'
 
 const KIND = {
   'application/pdf': { icon: 'lucide:file-text', tone: 'bg-danger-soft text-danger' },
@@ -16,7 +17,7 @@ export default function TrainingDocTitle({ title, mimeType }) {
       <span className={clsx('flex h-8 w-8 shrink-0 items-center justify-center rounded-md', kind.tone)}>
         <Icon icon={kind.icon} width="16" height="16" aria-hidden />
       </span>
-      <span className="font-medium text-fg">{title ?? '—'}</span>
+      <span className="font-medium text-fg"><Value value={title} /></span>
     </span>
   )
 }

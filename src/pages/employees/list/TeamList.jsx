@@ -4,6 +4,7 @@ import Badge from '@/components/ui/Badge'
 import Avatar from '@/components/ui/Avatar'
 import { useMyTeam } from '@/hooks/useMyTeam'
 import { MobileCard, MobileListState, NameCell } from '@/pages/employees/list/EmployeeListParts'
+import Value from '@/components/ui/Value'
 
 const EMPTY_MESSAGE = 'No direct reports yet'
 
@@ -41,9 +42,9 @@ export default function TeamList() {
                 <NameCell name={emp.fullName} />
               </td>
               <td className="px-4 py-2.5 text-fg">
-                {emp.department?.name ? <Badge tone="neutral">{emp.department.name}</Badge> : <span className="text-fg-subtle">—</span>}
+                {emp.department?.name ? <Badge tone="neutral">{emp.department.name}</Badge> : <Value />}
               </td>
-              <td className="px-4 py-2.5 text-fg">{emp.designation ?? '—'}</td>
+              <td className="px-4 py-2.5 text-fg"><Value value={emp.designation} /></td>
             </tr>
           )}
         />
@@ -58,8 +59,8 @@ export default function TeamList() {
               <div className="flex items-center gap-3">
                 <Avatar name={emp.fullName} size="md" />
                 <div className="min-w-0">
-                  <p className="truncate font-medium text-fg">{emp.fullName ?? '—'}</p>
-                  <p className="truncate text-xs text-fg-muted">{emp.designation ?? '—'}</p>
+                  <p className="truncate font-medium text-fg"><Value value={emp.fullName} /></p>
+                  <p className="truncate text-xs text-fg-muted"><Value value={emp.designation} /></p>
                 </div>
               </div>
               {emp.department?.name && (

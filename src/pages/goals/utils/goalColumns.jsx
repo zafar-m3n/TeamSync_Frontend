@@ -1,11 +1,10 @@
-import { format } from 'date-fns'
 import clsx from 'clsx'
 import ProgressBar from '@/components/ui/ProgressBar'
+import Value from '@/components/ui/Value'
+import { displayDate } from '@/lib/display'
 
 function fmtDate(value) {
-  if (!value) return '—'
-  const d = new Date(value)
-  return Number.isNaN(d.getTime()) ? '—' : format(d, 'PP')
+  return displayDate(value)
 }
 
 const pct = (value) => Number(value) || 0
@@ -17,7 +16,7 @@ export const GOAL_TEXT = 'whitespace-pre-line [overflow-wrap:anywhere]'
 export function goalColumns({ withEmployee = false } = {}) {
   return [
     ...(withEmployee
-      ? [{ key: 'employee', header: 'Employee', className: 'whitespace-nowrap font-medium', render: (g) => g.employee?.fullName ?? '—' }]
+      ? [{ key: 'employee', header: 'Employee', className: 'whitespace-nowrap font-medium', render: (g) => <Value value={g.employee?.fullName} /> }]
       : []),
     {
       key: 'title',
@@ -31,7 +30,7 @@ export function goalColumns({ withEmployee = false } = {}) {
       header: 'Actual Value',
       align: 'right',
       className: 'tabular-nums',
-      render: (g) => g.actualValue ?? <span className="text-fg-subtle">—</span>,
+      render: (g) => <Value value={g.actualValue} />,
     },
     {
       key: 'progress',
@@ -49,7 +48,7 @@ export function goalColumns({ withEmployee = false } = {}) {
       key: 'description',
       header: 'Description',
       className: clsx('min-w-48 max-w-sm text-fg-muted', GOAL_TEXT),
-      render: (g) => g.description || <span className="text-fg-subtle">—</span>,
+      render: (g) => <Value value={g.description} />,
     },
   ]
 }

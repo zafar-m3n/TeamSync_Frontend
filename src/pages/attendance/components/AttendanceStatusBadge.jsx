@@ -1,5 +1,6 @@
 import { Icon } from '@iconify/react'
 import Badge from '@/components/ui/Badge'
+import Value from '@/components/ui/Value'
 
 const TONE = {
   Present: 'success',
@@ -12,7 +13,7 @@ export default function AttendanceStatusBadge({ status, isManualOverride }) {
   return (
     <span className="inline-flex items-center gap-1.5">
       <Badge dot tone={TONE[status] ?? 'neutral'}>
-        {status ?? '—'}
+        <Value value={status} />
       </Badge>
       {isManualOverride && (
         <span

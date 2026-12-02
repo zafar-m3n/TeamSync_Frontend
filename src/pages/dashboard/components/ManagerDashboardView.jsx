@@ -4,17 +4,18 @@ import { GoalProgress, Panel } from '@/pages/dashboard/components/DashboardParts
 import { fmt } from '@/pages/dashboard/utils/dashboardFormat'
 import { CountUp } from '@/hooks/useMotion'
 import { GOAL_TEXT } from '@/pages/goals/utils/goalColumns'
+import Value from '@/components/ui/Value'
 
 const attendanceTone = { Present: 'success', Late: 'warning', Absent: 'danger' }
 
 const attendanceColumns = [
-  { key: 'employee', header: 'Employee', className: 'font-medium', render: (r) => r.employee?.fullName ?? '—' },
+  { key: 'employee', header: 'Employee', className: 'font-medium', render: (r) => <Value value={r.employee?.fullName} /> },
   {
     key: 'status',
     header: 'Status',
     render: (r) => (
       <Badge dot tone={attendanceTone[r.status] ?? 'neutral'}>
-        {r.status ?? '—'}
+        <Value value={r.status} />
       </Badge>
     ),
   },
@@ -22,8 +23,8 @@ const attendanceColumns = [
 ]
 
 const leaveColumns = [
-  { key: 'employee', header: 'Employee', className: 'font-medium', render: (r) => r.employee?.fullName ?? '—' },
-  { key: 'leaveType', header: 'Leave type', render: (r) => r.leaveType?.name ?? '—' },
+  { key: 'employee', header: 'Employee', className: 'font-medium', render: (r) => <Value value={r.employee?.fullName} /> },
+  { key: 'leaveType', header: 'Leave type', render: (r) => <Value value={r.leaveType?.name} /> },
   {
     key: 'dates',
     header: 'Dates',
@@ -37,8 +38,8 @@ const leaveColumns = [
 ]
 
 const goalColumns = [
-  { key: 'employee', header: 'Employee', className: 'font-medium', render: (g) => g.employee?.fullName ?? '—' },
-  { key: 'title', header: 'Goal', className: GOAL_TEXT, render: (g) => g.title || '—' },
+  { key: 'employee', header: 'Employee', className: 'font-medium', render: (g) => <Value value={g.employee?.fullName} /> },
+  { key: 'title', header: 'Goal', className: GOAL_TEXT, render: (g) => <Value value={g.title} /> },
   { key: 'targetDate', header: 'Target date', className: 'whitespace-nowrap tabular-nums', render: (g) => fmt(g.targetDate, 'PP') },
   { key: 'progress', header: 'Progress', render: (g) => <GoalProgress goal={g} />, className: 'min-w-36' },
 ]

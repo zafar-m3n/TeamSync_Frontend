@@ -22,6 +22,8 @@ import { sumBalances } from '@/pages/leave/utils/leaveBalances'
 import HolidayList from '@/pages/holidays/components/HolidayList'
 import { datesLabel } from '@/pages/leave/utils/leaveDates'
 import { LIMIT } from '@/pages/leave/utils/leaveRequestList'
+import Value from '@/components/ui/Value'
+import { NOT_AVAILABLE } from '@/lib/display'
 
 const STATUSES = ['Pending', 'Approved', 'Rejected', 'Cancelled']
 const CURRENT_YEAR = new Date().getFullYear()
@@ -30,7 +32,7 @@ const YEAR_OPTIONS = YEARS.map((y) => ({ value: y, label: String(y) }))
 const STATUS_OPTIONS = [{ value: 'all', label: 'All' }, ...STATUSES.map((s) => ({ value: s, label: s }))]
 
 const columns = [
-  { key: 'leaveType', header: 'Leave Type', className: 'font-medium', render: (r) => r.leaveType?.name ?? '—' },
+  { key: 'leaveType', header: 'Leave Type', className: 'font-medium', render: (r) => <Value value={r.leaveType?.name} /> },
   { key: 'dates', header: 'Dates', className: 'whitespace-nowrap tabular-nums', render: datesLabel },
   { key: 'days', header: 'Days', align: 'right', className: 'tabular-nums' },
   { key: 'status', header: 'Status', render: (r) => <LeaveStatusBadge status={r.status} /> },
@@ -92,9 +94,9 @@ export default function MyLeavePage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard value={<CountUp value={balance?.remaining ?? '—'} />} label="Remaining" isLoading={balancesPending} tone="success" icon="lucide:calendar-check" />
-        <StatCard value={<CountUp value={balance?.usedDays ?? '—'} />} label="Used" isLoading={balancesPending} icon="lucide:calendar-minus" />
-        <StatCard value={<CountUp value={balance?.totalDays ?? '—'} />} label="Total" isLoading={balancesPending} icon="lucide:calendar-days" />
+        <StatCard value={<CountUp value={balance?.remaining ?? NOT_AVAILABLE} />} label="Remaining" isLoading={balancesPending} tone="success" icon="lucide:calendar-check" />
+        <StatCard value={<CountUp value={balance?.usedDays ?? NOT_AVAILABLE} />} label="Used" isLoading={balancesPending} icon="lucide:calendar-minus" />
+        <StatCard value={<CountUp value={balance?.totalDays ?? NOT_AVAILABLE} />} label="Total" isLoading={balancesPending} icon="lucide:calendar-days" />
       </div>
 
       <div className={clsx('grid items-start gap-6', canViewHolidays && 'lg:grid-cols-3')}>

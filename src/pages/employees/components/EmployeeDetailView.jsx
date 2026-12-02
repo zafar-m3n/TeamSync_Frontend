@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { format } from 'date-fns'
 import { Icon } from '@iconify/react'
 import clsx from 'clsx'
 import Avatar from '@/components/ui/Avatar'
@@ -17,18 +16,18 @@ import { useAuth } from '@/store/useAuth'
 import { outranks } from '@/lib/permissions'
 import { usePageEnter } from '@/hooks/useMotion'
 import { countryName, formatPhone } from '@/lib/location'
+import Value from '@/components/ui/Value'
+import { displayDate } from '@/lib/display'
 
 function fmtDate(value) {
-  if (!value) return '—'
-  const d = new Date(value)
-  return Number.isNaN(d.getTime()) ? '—' : format(d, 'PP')
+  return displayDate(value)
 }
 
 function Field({ label, value, children }) {
   return (
     <div className="min-w-0">
       <dt className="text-xs font-medium text-fg-muted">{label}</dt>
-      <dd className="mt-1 break-words text-sm text-fg">{children ?? (value || <span className="text-fg-subtle">—</span>)}</dd>
+      <dd className="mt-1 break-words text-sm text-fg">{children ?? <Value value={value} />}</dd>
     </div>
   )
 }

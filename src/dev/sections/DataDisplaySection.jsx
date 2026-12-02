@@ -13,12 +13,13 @@ import { toast } from '@/hooks/useToast'
 import StatCard from '@/components/ui/StatCard'
 import ProgressBar from '@/components/ui/ProgressBar'
 import { DashboardSkeleton } from '@/pages/dashboard/components/DashboardParts'
+import Value from '@/components/ui/Value'
 
 const FORCE = ['live', 'loading', 'empty', 'error']
 
 const userColumns = [
   { key: 'email', header: 'Email', className: 'font-medium' },
-  { key: 'role', header: 'Role', render: (u) => u.role?.name ?? '—' },
+  { key: 'role', header: 'Role', render: (u) => <Value value={u.role?.name} /> },
   {
     key: 'isActive',
     header: 'Status',
@@ -32,7 +33,7 @@ const userColumns = [
 
 const roleColumns = [
   { key: 'name', header: 'Role', sortable: true, className: 'font-medium' },
-  { key: 'description', header: 'Description', sortable: true, render: (r) => r.description || '—' },
+  { key: 'description', header: 'Description', sortable: true, render: (r) => <Value value={r.description} /> },
   { key: 'userCount', header: 'Users', sortable: true, align: 'right', className: 'tabular-nums' },
 ]
 
