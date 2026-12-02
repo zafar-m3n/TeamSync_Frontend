@@ -35,7 +35,6 @@ export default function ConfirmDialog({
       onClose={close}
       title={title}
       size="sm"
-      centered
       initialFocusRef={cancelRef}
       closeOnBackdrop={!isLoading}
       footer={

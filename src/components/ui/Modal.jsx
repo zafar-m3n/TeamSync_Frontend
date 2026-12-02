@@ -7,6 +7,11 @@ import { usePresence } from '@/hooks/useMotion'
 import { overlayEnter, overlayExit } from '@/lib/motion'
 import { useScrollFade } from '@/hooks/useScrollFade'
 
+// Every modal and dialog opens at the same place: near the top, with the same height cap.
+// The header and footer stay put; a long body scrolls inside.
+const PLACEMENT = 'items-start pb-[5dvh] pt-[10dvh]'
+const MAX_HEIGHT = 'max-h-[85dvh]'
+
 const SIZES = {
   sm: 'max-w-md',
   md: 'max-w-lg',
@@ -21,7 +26,6 @@ export default function Modal({
   description,
   children,
   footer,
-  centered = false,
   size = 'md',
   initialFocusRef,
   closeOnBackdrop = true,
@@ -48,7 +52,7 @@ export default function Modal({
     <div
       className={clsx(
         'fixed inset-0 z-50 flex justify-center px-4',
-        centered ? 'items-center py-4' : 'items-start pb-4 pt-[10vh]',
+        PLACEMENT,
         !isOpen && 'pointer-events-none',
       )}
     >
@@ -68,7 +72,7 @@ export default function Modal({
         className={clsx(
           'relative z-10 flex w-full flex-col rounded-xl border border-line bg-surface shadow-lg focus:outline-none',
           SIZES[size] ?? SIZES.md,
-          centered ? 'max-h-[calc(100dvh-2rem)]' : 'max-h-[85dvh]',
+          MAX_HEIGHT,
         )}
       >
         <OverlayHeader
@@ -79,7 +83,7 @@ export default function Modal({
           description={description}
           onClose={onClose}
         />
-        <div ref={bodyRef} style={fadeStyle} className="overflow-y-auto px-5 py-4 text-sm text-fg">
+        <div ref={bodyRef} style={fadeStyle} className="min-h-0 overflow-y-auto px-5 py-4 text-sm text-fg">
           {children}
         </div>
         {footer && (
