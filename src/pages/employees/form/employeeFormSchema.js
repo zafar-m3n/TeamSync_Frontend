@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { EMPLOYMENT_STATUSES, isLeaving } from '@/pages/employees/utils/employmentStatus'
+import { isValidPhone, PHONE_ERROR } from '@/lib/phone'
 
 export const EMPLOYMENT_OPTIONS = ['Full-time', 'Part-time', 'Contract', 'Intern'].map((t) => ({
   value: t,
@@ -29,6 +30,7 @@ export const STEP_LABELS = {
 }
 
 const optionalStr = z.string().trim().optional()
+const phoneField = optionalStr.refine(isValidPhone, PHONE_ERROR)
 
 const contactSchema = z.object({
   addressLine1: optionalStr,
@@ -38,7 +40,7 @@ const contactSchema = z.object({
   postalCode: optionalStr,
   emergencyContactName: optionalStr,
   emergencyContactRelationship: optionalStr,
-  emergencyContactPhone: optionalStr,
+  emergencyContactPhone: phoneField,
 })
 
 const bankingSchema = z.object({
@@ -68,7 +70,7 @@ export function buildSchema(mode) {
       `Year must be between ${DOB_FROM_YEAR} and ${DOB_TO_YEAR}`,
     ),
     gender: optionalStr,
-    phone: optionalStr,
+    phone: phoneField,
     departmentId: z.number().int().positive().nullable().optional(),
     shiftId: z.number().int().positive().nullable().optional(),
     designation: optionalStr,

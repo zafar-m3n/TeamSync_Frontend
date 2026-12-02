@@ -16,6 +16,7 @@ import DeleteEmployeeDialog from '@/pages/employees/list/DeleteEmployeeDialog'
 import { useAuth } from '@/store/useAuth'
 import { outranks } from '@/lib/permissions'
 import { usePageEnter } from '@/hooks/useMotion'
+import { formatPhone } from '@/lib/phone'
 
 function fmtDate(value) {
   if (!value) return '—'
@@ -200,7 +201,7 @@ export default function EmployeeDetailView({ data, canEdit, editHref, heading, e
                   <Field label="Email" value={data.email} />
                   <Field label="Date of Birth" value={fmtDate(data.dob)} />
                   <Field label="Gender" value={data.gender} />
-                  <Field label="Phone" value={data.phone} />
+                  <Field label="Phone" value={formatPhone(data.phone)} />
                 </dl>
               </Section>
             )}
@@ -226,7 +227,7 @@ export default function EmployeeDetailView({ data, canEdit, editHref, heading, e
                   <Field label="Postal Code" value={data.contact?.postalCode} />
                   <Field label="Emergency Contact Name" value={data.contact?.emergencyContactName} />
                   <Field label="Emergency Contact Relationship" value={data.contact?.emergencyContactRelationship} />
-                  <Field label="Emergency Contact Phone" value={data.contact?.emergencyContactPhone} />
+                  <Field label="Emergency Contact Phone" value={formatPhone(data.contact?.emergencyContactPhone)} />
                 </dl>
               </Section>
             )}
