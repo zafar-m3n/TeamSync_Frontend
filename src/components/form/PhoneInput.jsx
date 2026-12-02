@@ -2,7 +2,7 @@ import { forwardRef, useState } from 'react'
 import Select from '@/components/ui/Select'
 import Input from '@/components/form/Input'
 import { FieldContext, useFieldProps } from '@/components/form/fieldContext'
-import { DEFAULT_PHONE_COUNTRY, DIAL_CODE_OPTIONS, isDialCountry, splitPhone, toE164 } from '@/lib/phone'
+import { DEFAULT_PHONE_COUNTRY, DIAL_CODE_OPTIONS, isCountryCode, splitPhone, toE164 } from '@/lib/location'
 
 const formatDialOption = (option, { context }) => (context === 'value' ? `${option.value} ${option.dial}` : option.label)
 
@@ -12,7 +12,7 @@ const PhoneInput = forwardRef(function PhoneInput(
   ref,
 ) {
   const field = useFieldProps(props)
-  const fallback = isDialCountry(defaultCountry) ? defaultCountry : DEFAULT_PHONE_COUNTRY
+  const fallback = isCountryCode(defaultCountry) ? defaultCountry : DEFAULT_PHONE_COUNTRY
   const [parts, setParts] = useState(() => splitPhone(value, fallback))
   const [seen, setSeen] = useState({ value, fallback })
 

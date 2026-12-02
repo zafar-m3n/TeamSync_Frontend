@@ -3,6 +3,8 @@ import Select from '@/components/ui/Select'
 import FormField from '@/components/form/FormField'
 import Input from '@/components/form/Input'
 import PhoneInput from '@/components/form/PhoneInput'
+import CountrySelect from '@/components/form/CountrySelect'
+import StateSelect from '@/components/form/StateSelect'
 import GroupLabel from '@/pages/employees/form/Subheading'
 
 const RELATIONSHIP_OPTIONS = [
@@ -14,9 +16,8 @@ const RELATIONSHIP_OPTIONS = [
 
 
 // All contact fields are optional on the backend — no `required` flags here.
-// Every field uses register() except emergencyContactRelationship, which is a
-// restricted Select and therefore needs Controller + `control`.
-export default function ContactFields({ register, control, errors }) {
+// Text fields use register(); selects and the phone field use Controller.
+export default function ContactFields({ register, control, setValue, errors }) {
   const country = useWatch({ control, name: 'contact.country' })
   return (
     <div className="space-y-8">
@@ -29,11 +30,29 @@ export default function ContactFields({ register, control, errors }) {
           <FormField label="Address Line 2">
             <Input placeholder="Apartment, suite or floor" {...register('contact.addressLine2')} />
           </FormField>
-          <FormField label="State">
-            <Input placeholder="Enter state or province" {...register('contact.state')} />
+          <FormField label="Country" error={errors?.contact?.country?.message}>
+            <Controller
+              control={control}
+              name="contact.country"
+              render={({ field }) => (
+                <CountrySelect
+                  value={field.value}
+                  onBlur={field.onBlur}
+                  onChange={(code) => {
+                    if (code === field.value) return
+                    field.onChange(code)
+                    setValue('contact.state', '', { shouldDirty: true })
+                  }}
+                />
+              )}
+            />
           </FormField>
-          <FormField label="Country">
-            <Input placeholder="Enter country" {...register('contact.country')} />
+          <FormField label="State / Province" error={errors?.contact?.state?.message}>
+            <Controller
+              control={control}
+              name="contact.state"
+              render={({ field }) => <StateSelect {...field} country={country} />}
+            />
           </FormField>
           <FormField label="Postal Code">
             <Input placeholder="Enter postal code" {...register('contact.postalCode')} />

@@ -212,7 +212,12 @@ export default function EmployeeFormPage({ mode }) {
             {currentStep === 3 && (
               <section className="space-y-6">
                 <OptionalNote />
-                <ContactFields register={form.register} control={form.control} errors={form.formState.errors} />
+                <ContactFields
+                  register={form.register}
+                  control={form.control}
+                  setValue={form.setValue}
+                  errors={form.formState.errors}
+                />
               </section>
             )}
 

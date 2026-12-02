@@ -16,7 +16,7 @@ import DeleteEmployeeDialog from '@/pages/employees/list/DeleteEmployeeDialog'
 import { useAuth } from '@/store/useAuth'
 import { outranks } from '@/lib/permissions'
 import { usePageEnter } from '@/hooks/useMotion'
-import { formatPhone } from '@/lib/phone'
+import { countryName, formatPhone } from '@/lib/location'
 
 function fmtDate(value) {
   if (!value) return '—'
@@ -222,8 +222,8 @@ export default function EmployeeDetailView({ data, canEdit, editHref, heading, e
                 <dl className={fieldGrid}>
                   <Field label="Address Line 1" value={data.contact?.addressLine1} />
                   <Field label="Address Line 2" value={data.contact?.addressLine2} />
-                  <Field label="State" value={data.contact?.state} />
-                  <Field label="Country" value={data.contact?.country} />
+                  <Field label="State / Province" value={data.contact?.state} />
+                  <Field label="Country" value={countryName(data.contact?.country)} />
                   <Field label="Postal Code" value={data.contact?.postalCode} />
                   <Field label="Emergency Contact Name" value={data.contact?.emergencyContactName} />
                   <Field label="Emergency Contact Relationship" value={data.contact?.emergencyContactRelationship} />

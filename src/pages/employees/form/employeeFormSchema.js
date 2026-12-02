@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { EMPLOYMENT_STATUSES, isLeaving } from '@/pages/employees/utils/employmentStatus'
-import { isValidPhone, PHONE_ERROR } from '@/lib/phone'
+import { isCountryCode, isValidPhone, PHONE_ERROR } from '@/lib/location'
 
 export const EMPLOYMENT_OPTIONS = ['Full-time', 'Part-time', 'Contract', 'Intern'].map((t) => ({
   value: t,
@@ -31,12 +31,13 @@ export const STEP_LABELS = {
 
 const optionalStr = z.string().trim().optional()
 const phoneField = optionalStr.refine(isValidPhone, PHONE_ERROR)
+const countryField = optionalStr.refine((v) => !v || isCountryCode(v), 'Select a valid country')
 
 const contactSchema = z.object({
   addressLine1: optionalStr,
   addressLine2: optionalStr,
-  state: optionalStr,
-  country: optionalStr,
+  state: z.string().trim().max(100, 'At most 100 characters').optional(),
+  country: countryField,
   postalCode: optionalStr,
   emergencyContactName: optionalStr,
   emergencyContactRelationship: optionalStr,
