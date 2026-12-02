@@ -33,13 +33,7 @@ const userColumns = [
 const roleColumns = [
   { key: 'name', header: 'Role', sortable: true, className: 'font-medium' },
   { key: 'description', header: 'Description', sortable: true, render: (r) => r.description || '—' },
-  {
-    key: 'isCustom',
-    header: 'Type',
-    sortable: true,
-    sortValue: (r) => (r.isCustom ? 1 : 0),
-    render: (r) => <Badge tone={r.isCustom ? 'info' : 'neutral'}>{r.isCustom ? 'Custom' : 'System'}</Badge>,
-  },
+  { key: 'userCount', header: 'Users', sortable: true, align: 'right', className: 'tabular-nums' },
 ]
 
 const demoAction = (what) => () => toast.info(`${what} (demo only, nothing changes).`)

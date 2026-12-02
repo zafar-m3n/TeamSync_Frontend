@@ -1,15 +1,10 @@
-import { Fragment, useMemo, useRef, useState } from 'react'
-import clsx from 'clsx'
+import { Fragment, useMemo, useRef } from 'react'
 import { Icon } from '@iconify/react'
 import Card from '@/components/ui/Card'
 import ErrorState from '@/components/ui/ErrorState'
 import Skeleton, { LoadingRegion } from '@/components/ui/Skeleton'
-import Button from '@/components/ui/Button'
-import Badge from '@/components/ui/Badge'
-import Checkbox from '@/components/ui/Checkbox'
 import { useRoles } from '@/hooks/useRoles'
 import { usePermissions } from '@/hooks/usePermissions'
-import { useBulkUpdatePermissions } from '@/hooks/useBulkUpdatePermissions'
 import { useScrollFade } from '@/hooks/useScrollFade'
 
 const ACTION_LABELS = {
@@ -62,13 +57,9 @@ const MODULE_ICONS = {
 }
 const moduleIcon = (m) => MODULE_ICONS[m] ?? 'lucide:folder'
 
-const LOCKOUT_TITLE =
-  'The Admin role must keep permission management — removing it would lock everyone out of this screen.'
-
 export default function PermissionsTab() {
   const rolesQuery = useRoles()
   const permsQuery = usePermissions()
-  const bulkUpdate = useBulkUpdatePermissions()
   const scrollRef = useRef(null)
   const matrixReady = !rolesQuery.isLoading && !permsQuery.isLoading && !rolesQuery.isError && !permsQuery.isError
   const { style: fadeStyle } = useScrollFade(scrollRef, { axis: 'both', enabled: matrixReady })
@@ -76,28 +67,16 @@ export default function PermissionsTab() {
   const roles = rolesQuery.data ?? []
   const permissions = permsQuery.data ?? []
 
-  // Staged edits: permissionId -> new `allowed` value. Nothing is sent to the
-  // server until Save Changes; a failed save must keep this map intact.
-  const [pending, setPending] = useState(() => new Map())
-
-  const { groups, byKey, lockedId } = useMemo(() => {
+  const { groups, byKey } = useMemo(() => {
     const byKey = new Map()
     const seen = new Set()
     const ordered = []
-    let lockedId = null
     for (const p of permissions) {
       byKey.set(`${p.module}|${p.action}|${p.role?.id}`, p)
       const rowKey = `${p.module}|${p.action}`
       if (!seen.has(rowKey)) {
         seen.add(rowKey)
         ordered.push({ module: p.module, action: p.action })
-      }
-      if (
-        p.role?.name === 'Admin' &&
-        p.module === 'permissions' &&
-        p.action === 'manage'
-      ) {
-        lockedId = p.id
       }
     }
     const groups = []
@@ -109,35 +88,8 @@ export default function PermissionsTab() {
       }
       last.rows.push(row)
     }
-    return { groups, byKey, lockedId }
+    return { groups, byKey }
   }, [permissions])
-
-  const isChecked = (entry) => {
-    if (!entry) return false
-    return pending.has(entry.id) ? pending.get(entry.id) : entry.allowed
-  }
-
-  const toggle = (entry) => {
-    if (!entry || entry.id === lockedId) return
-    setPending((prev) => {
-      const next = new Map(prev)
-      const current = next.has(entry.id) ? next.get(entry.id) : entry.allowed
-      const newValue = !current
-      if (newValue === entry.allowed) next.delete(entry.id)
-      else next.set(entry.id, newValue)
-      return next
-    })
-  }
-
-  const save = () => {
-    const updates = [...pending.entries()].map(([id, allowed]) => ({ id, allowed }))
-    if (updates.length === 0) return
-    bulkUpdate.mutate(updates, {
-      onSuccess: () => setPending(new Map()),
-    })
-  }
-
-  const discard = () => setPending(new Map())
 
   if (rolesQuery.isLoading || permsQuery.isLoading) {
     return (
@@ -171,12 +123,10 @@ export default function PermissionsTab() {
     )
   }
 
-  const count = pending.size
-
   return (
     <div className="space-y-4">
       <p className="text-cell text-fg-muted">
-        Tick what each role can do, then save. Changes are staged until you save them.
+        What each role can do. Permissions are fixed in code, so this grid is view-only.
       </p>
       <div className="overflow-hidden rounded-lg border border-line bg-surface shadow-sm">
         <div ref={scrollRef} style={fadeStyle} className="relative max-h-[calc(100vh-15rem)] overflow-auto">
@@ -196,10 +146,7 @@ export default function PermissionsTab() {
                   scope="col"
                   className="sticky top-0 z-20 whitespace-nowrap border-b border-line bg-surface-subtle px-4 py-3 text-center text-xs font-semibold text-fg"
                 >
-                  <span className="inline-flex items-center gap-1.5">
-                    {role.name}
-                    {role.isCustom && <Badge tone="info">Custom</Badge>}
-                  </span>
+                  {role.name}
                 </th>
               ))}
             </tr>
@@ -231,26 +178,20 @@ export default function PermissionsTab() {
                       {actionLabel(row.action)}
                     </th>
                     {roles.map((role) => {
-                      const entry = byKey.get(`${row.module}|${row.action}|${role.id}`)
-                      const locked = entry != null && entry.id === lockedId
-                      const cellPending = entry != null && pending.has(entry.id)
+                      const allowed = Boolean(byKey.get(`${row.module}|${row.action}|${role.id}`)?.allowed)
                       return (
                         <td
                           key={role.id}
-                          className={clsx(
-                            'border-b border-line px-4 py-1.5 text-center transition-colors duration-(--duration-fast) group-hover:bg-surface-subtle',
-                            cellPending && 'bg-warning-soft/50',
-                          )}
+                          className="border-b border-line px-4 py-1.5 text-center transition-colors duration-(--duration-fast) group-hover:bg-surface-subtle"
                         >
-                          <Checkbox
-                            checked={isChecked(entry)}
-                            disabled={entry == null}
-                            locked={locked}
-                            pending={cellPending}
-                            onChange={() => toggle(entry)}
-                            title={locked ? LOCKOUT_TITLE : undefined}
-                            aria-label={`${role.name}: ${moduleLabel(row.module)} ${actionLabel(row.action)}`}
+                          <Icon
+                            icon={allowed ? 'lucide:check' : 'lucide:minus'}
+                            width="16"
+                            height="16"
+                            className={allowed ? 'inline text-brand-600' : 'inline text-fg-subtle'}
+                            aria-hidden
                           />
+                          <span className="sr-only">{allowed ? 'Allowed' : 'Not allowed'}</span>
                         </td>
                       )
                     })}
@@ -261,26 +202,6 @@ export default function PermissionsTab() {
           </tbody>
         </table>
         </div>
-      </div>
-
-      <div
-        className={clsx(
-          'flex items-center justify-end gap-2',
-          count > 0 && 'sticky bottom-0 z-20 -mx-1 rounded-lg border border-line bg-surface/95 px-4 py-3 shadow-md backdrop-blur-sm',
-        )}
-      >
-        {count > 0 && (
-          <p className="mr-auto flex items-center gap-2 text-sm text-fg-muted" role="status">
-            <span className="h-2 w-2 rounded-full bg-warning" aria-hidden />
-            {count} unsaved {count === 1 ? 'change' : 'changes'}
-          </p>
-        )}
-        <Button variant="secondary" disabled={count === 0} onClick={discard}>
-          Discard
-        </Button>
-        <Button variant="primary" disabled={count === 0} isLoading={bulkUpdate.isPending} onClick={save}>
-          {count === 0 ? 'Save Changes' : `Save ${count} ${count === 1 ? 'Change' : 'Changes'}`}
-        </Button>
       </div>
     </div>
   )
