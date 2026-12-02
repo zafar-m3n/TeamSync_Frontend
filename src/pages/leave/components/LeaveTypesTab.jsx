@@ -19,12 +19,6 @@ import {
 
 const columns = [
   { key: 'name', header: 'Name', className: 'font-medium' },
-  {
-    key: 'description',
-    header: 'Description',
-    className: 'text-fg-muted',
-    render: (lt) => lt.description || <span className="text-fg-subtle">—</span>,
-  },
   { key: 'defaultDays', header: 'Default days / year', align: 'right', className: 'tabular-nums' },
 ]
 
@@ -33,7 +27,6 @@ const schema = z.object({
     .string()
     .min(1, 'Name is required')
     .max(100, 'Name must be 100 characters or fewer'),
-  description: z.string().trim().optional(),
   defaultDays: z.coerce
     .number()
     .min(0, 'Cannot be negative')
@@ -55,17 +48,12 @@ function LeaveTypeFormModal({ leaveType, onClose }) {
     resolver: zodResolver(schema),
     defaultValues: {
       name: leaveType?.name ?? '',
-      description: leaveType?.description ?? '',
       defaultDays: leaveType?.defaultDays ?? 0,
     },
   })
 
   const onSubmit = (values) => {
-    const payload = {
-      name: values.name,
-      defaultDays: values.defaultDays,
-      ...(values.description ? { description: values.description } : {}),
-    }
+    const payload = { name: values.name, defaultDays: values.defaultDays }
     if (isEdit) {
       updateMutation.mutate({ id: leaveType.id, data: payload }, { onSuccess: onClose })
     } else {
@@ -110,14 +98,6 @@ function LeaveTypeFormModal({ leaveType, onClose }) {
           error={errors.defaultDays?.message}
         >
           <Input type="number" min="0" max="365" step="0.5" {...register('defaultDays')} />
-        </FormField>
-        <FormField label="Description" error={errors.description?.message}>
-          <Input
-            multiline
-            rows={3}
-            placeholder="Describe when this leave type is used"
-            {...register('description')}
-          />
         </FormField>
       </form>
     </Modal>
