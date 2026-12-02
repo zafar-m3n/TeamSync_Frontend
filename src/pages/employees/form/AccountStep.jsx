@@ -6,6 +6,7 @@ import PhoneInput from '@/components/form/PhoneInput'
 import { DateField } from '@/components/form/DatePicker'
 import { DOB_FROM_YEAR, DOB_TO_YEAR, GENDER_OPTIONS } from '@/pages/employees/form/employeeFormSchema'
 import Subheading from '@/pages/employees/form/Subheading'
+import PasswordInput from '@/components/form/PasswordInput'
 
 export default function AccountStep({ form, mode, employeeCode, roleOptions, rolesLoading, roleLocked }) {
   const {
@@ -34,8 +35,7 @@ export default function AccountStep({ form, mode, employeeCode, roleOptions, rol
               required
               error={errors.initialPassword?.message}
             >
-              <Input
-                type="password"
+              <PasswordInput
                 autoComplete="new-password"
                 placeholder="At least 8 characters"
                 {...register('initialPassword')}

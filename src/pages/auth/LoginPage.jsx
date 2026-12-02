@@ -10,6 +10,7 @@ import AuthLayout from '@/components/layout/AuthLayout'
 import FormField from '@/components/form/FormField'
 import Input from '@/components/form/Input'
 import Button from '@/components/ui/Button'
+import PasswordInput from '@/components/form/PasswordInput'
 
 const schema = z.object({
   email: z.string().email('Enter a valid email address'),
@@ -76,8 +77,7 @@ export default function LoginPage() {
           </FormField>
 
           <FormField label="Password" required error={errors.password?.message}>
-            <Input
-              type="password"
+            <PasswordInput
               autoComplete="current-password"
               placeholder="Enter your password"
               className="h-11"

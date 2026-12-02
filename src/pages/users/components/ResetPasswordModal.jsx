@@ -3,9 +3,9 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import Modal from '@/components/ui/Modal'
 import FormField from '@/components/form/FormField'
-import Input from '@/components/form/Input'
 import Button from '@/components/ui/Button'
 import { useResetPassword } from '@/hooks/useResetPassword'
+import PasswordInput from '@/components/form/PasswordInput'
 
 const schema = z
   .object({
@@ -69,8 +69,7 @@ export default function ResetPasswordModal({ user, onClose }) {
           You&rsquo;ll need to share it with them yourself.
         </p>
         <FormField label="New Password" required error={errors.newPassword?.message}>
-          <Input
-            type="password"
+          <PasswordInput
             autoComplete="new-password"
             autoFocus
             placeholder="At least 8 characters"
@@ -82,8 +81,7 @@ export default function ResetPasswordModal({ user, onClose }) {
           required
           error={errors.confirmPassword?.message}
         >
-          <Input
-            type="password"
+          <PasswordInput
             autoComplete="new-password"
             placeholder="Re-enter the new password"
             {...register('confirmPassword')}
