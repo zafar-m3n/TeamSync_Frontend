@@ -14,6 +14,7 @@ import {
   useUnreadCount,
 } from '@/hooks/useNotifications'
 import Tooltip from '@/components/ui/Tooltip'
+import DesktopNotificationSwitch from '@/components/notifications/DesktopNotificationSwitch'
 
 const RECENT = { limit: 10 }
 
@@ -109,6 +110,7 @@ export default function NotificationBell() {
         aria-label="Notifications"
         className="w-[min(24rem,calc(100vw-1rem))] overflow-hidden"
       >
+        <DesktopNotificationSwitch />
         <div className="flex items-center justify-between gap-2 border-b border-line px-3 py-2.5">
           <p className="text-sm font-semibold text-fg">Notifications</p>
           <button

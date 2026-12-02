@@ -9,6 +9,7 @@ import { toast } from '@/hooks/useToast'
 import Skeleton from '@/components/ui/Skeleton'
 import favicon from '@/assets/favicon.png'
 import { AuthContext } from '@/store/useAuth'
+import { clearDesktopNotificationSnooze } from '@/hooks/useBrowserNotifications'
 
 const meQueryKey = (userId) => ['me', userId]
 
@@ -90,6 +91,7 @@ export function AuthProvider({ children }) {
       const { token: jwt, user: nextUser } = body.data
       token.setToken(jwt)
       token.setUser(nextUser)
+      clearDesktopNotificationSnooze()
       queryClient.setQueryData(meQueryKey(nextUser.id), nextUser)
       setUser(nextUser)
       token.scheduleAutoLogout(expireSession)

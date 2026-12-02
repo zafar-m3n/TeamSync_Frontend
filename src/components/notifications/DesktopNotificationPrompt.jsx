@@ -1,10 +1,10 @@
 import { Icon } from '@iconify/react'
 import Button from '@/components/ui/Button'
-import { useBrowserNotificationPermission } from '@/hooks/useBrowserNotifications'
+import { useDesktopNotifications } from '@/hooks/useBrowserNotifications'
 
-// Asks once, in-app, before the browser's own prompt. Hidden after a choice or "Not now".
+// Asks in-app before the browser's own prompt. Hidden after a choice; "Not now" hides it until the next login.
 export default function DesktopNotificationPrompt() {
-  const { shouldAsk, request, dismiss } = useBrowserNotificationPermission()
+  const { shouldAsk, request, snooze } = useDesktopNotifications()
   if (!shouldAsk) return null
   return (
     <div
@@ -17,7 +17,7 @@ export default function DesktopNotificationPrompt() {
         Get a desktop pop-up when a chat message arrives while TeamSync is in the background.
       </p>
       <div className="flex shrink-0 gap-2">
-        <Button size="sm" variant="secondary" onClick={dismiss}>
+        <Button size="sm" variant="secondary" onClick={snooze}>
           Not now
         </Button>
         <Button size="sm" onClick={request}>
