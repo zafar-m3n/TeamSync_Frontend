@@ -23,6 +23,7 @@ import {
   buildPayload,
   buildSchema,
   emptyFormValues,
+  serverFieldErrors,
   stepFields,
   toFormValues,
 } from '@/pages/employees/form/employeeFormSchema'
@@ -106,11 +107,15 @@ export default function EmployeeFormPage({ mode }) {
     const payload = buildPayload(values, { mode, dirtyFields, canAssignShift })
 
     const onError = (error) => {
+      const fieldErrors = serverFieldErrors(error, mode)
       if (error?.code === 'EMAIL_TAKEN') {
         setError('email', { message: error.message })
       } else if (error?.code?.startsWith('TERMINATION_')) {
         setError('terminationDate', { message: error.message })
         wizard.goTo(2)
+      } else if (fieldErrors.length) {
+        fieldErrors.forEach(([name, message]) => setError(name, { message }))
+        wizard.showFirstError(Object.fromEntries(fieldErrors.map(([name]) => [name.split('.')[0], true])))
       } else {
         toast.error(error?.message || 'Something went wrong. Please try again.')
       }
@@ -220,12 +225,7 @@ export default function EmployeeFormPage({ mode }) {
             {currentStep === 3 && (
               <section className="space-y-6">
                 <OptionalNote />
-                <ContactFields
-                  register={form.register}
-                  control={form.control}
-                  setValue={form.setValue}
-                  errors={form.formState.errors}
-                />
+                <ContactFields form={form} />
               </section>
             )}
 

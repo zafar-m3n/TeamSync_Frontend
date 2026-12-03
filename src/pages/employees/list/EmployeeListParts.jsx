@@ -1,23 +1,9 @@
 import IconButton from '@/components/ui/IconButton'
-import Avatar from '@/components/ui/Avatar'
 import Skeleton, { LoadingRegion } from '@/components/ui/Skeleton'
 import EmptyState from '@/components/ui/EmptyState'
 import ErrorState from '@/components/ui/ErrorState'
 import Spinner from '@/components/ui/Spinner'
 import { describeError } from '@/lib/errors'
-import Value from '@/components/ui/Value'
-
-export function NameCell({ name, sub }) {
-  return (
-    <span className="flex items-center gap-3">
-      <Avatar name={name} />
-      <span className="min-w-0">
-        <span className="block truncate font-medium text-fg"><Value value={name} /></span>
-        {sub && <span className="block truncate text-xs text-fg-muted">{sub}</span>}
-      </span>
-    </span>
-  )
-}
 
 export function RowActions({ empId, navigate, className, onDelete }) {
   return (

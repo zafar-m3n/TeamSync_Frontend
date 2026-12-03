@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { EMPLOYMENT_STATUSES, isLeaving } from '@/pages/employees/utils/employmentStatus'
-import { isCountryCode, isValidPhone, PHONE_ERROR } from '@/lib/location'
+import { isCountryCode } from '@/lib/location'
+import { isValidPhone, PHONE_ERROR } from '@/lib/phone'
 
 export const EMPLOYMENT_OPTIONS = ['Full-time', 'Part-time', 'Contract', 'Intern'].map((t) => ({
   value: t,
@@ -89,6 +90,16 @@ export function buildSchema(mode) {
       ctx.addIssue({ code: 'custom', path: ['terminationDate'], message: 'Cannot be before the date of joining' })
     }
   })
+}
+
+// The backend's VALIDATION_ERROR details ({ field: 'body.contact.emergencyContactPhone', message })
+// for fields this form has, as [name, message] pairs.
+export function serverFieldErrors(error, mode) {
+  if (error?.code !== 'VALIDATION_ERROR' || !Array.isArray(error.details)) return []
+  const known = new Set(Object.values(stepFields(mode)).flat())
+  return error.details
+    .map((d) => [String(d.field ?? '').replace(/^body\./, ''), d.message])
+    .filter(([name]) => known.has(name))
 }
 
 export function stepFields(mode) {

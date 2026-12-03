@@ -3,7 +3,7 @@ import { Icon } from '@iconify/react'
 import Select from '@/components/ui/Select'
 import Table from '@/components/ui/Table'
 import Badge from '@/components/ui/Badge'
-import Avatar from '@/components/ui/Avatar'
+import PersonCell from '@/components/ui/PersonCell'
 import Switch from '@/components/ui/Switch'
 import IconButton from '@/components/ui/IconButton'
 import FormField from '@/components/form/FormField'
@@ -25,14 +25,10 @@ const STATUS_OPTIONS = [
 
 const columns = [
   {
-    key: 'email',
-    header: 'Email',
-    render: (u) => (
-      <span className="flex items-center gap-3">
-        <Avatar name={u.email} />
-        <span className="font-medium text-fg">{u.email}</span>
-      </span>
-    ),
+    key: 'name',
+    header: 'Name',
+    render: (u) =>
+      u.employee?.fullName ? <PersonCell name={u.employee.fullName} email={u.email} /> : <PersonCell name={u.email} />,
   },
   { key: 'role', header: 'Role', render: (u) => (u.role?.name ? <Badge tone="neutral">{u.role.name}</Badge> : <Value />) },
   {

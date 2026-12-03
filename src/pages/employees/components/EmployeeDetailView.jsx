@@ -15,7 +15,9 @@ import DeleteEmployeeDialog from '@/pages/employees/list/DeleteEmployeeDialog'
 import { useAuth } from '@/store/useAuth'
 import { outranks } from '@/lib/permissions'
 import { usePageEnter } from '@/hooks/useMotion'
-import { countryName, formatPhone } from '@/lib/location'
+import { countryName } from '@/lib/location'
+import { formatPhone } from '@/lib/phone'
+import EmployeeLeaveBalances from '@/pages/employees/components/EmployeeLeaveBalances'
 import Value from '@/components/ui/Value'
 import { displayDate } from '@/lib/display'
 
@@ -97,8 +99,8 @@ const TABS = [
 
 const TABS_ID = 'employee-detail'
 
-// `extra` renders below the details (e.g. the leave balances section).
-export default function EmployeeDetailView({ data, canEdit, editHref, heading, extra }) {
+// `showBalances`: leave balances at the bottom of the Basic tab (or of the limited card).
+export default function EmployeeDetailView({ data, canEdit, editHref, heading, showBalances = false }) {
   // The view_team response is the limited {id, fullName, department, designation}
   // shape and omits `documents`; the full view_all/view_own shape includes it.
   // Detect on the payload, never on the current user's role or the route taken.
@@ -128,7 +130,7 @@ export default function EmployeeDetailView({ data, canEdit, editHref, heading, e
             <Field label="Designation" value={data?.designation} />
           </dl>
         </Card>
-        {extra}
+        {showBalances && <EmployeeLeaveBalances employeeId={data.id} />}
       </div>
     )
   }
@@ -204,6 +206,11 @@ export default function EmployeeDetailView({ data, canEdit, editHref, heading, e
                 </dl>
               </Section>
             )}
+            {activeKey === 'basic' && showBalances && (
+              <div className="mt-5">
+                <EmployeeLeaveBalances employeeId={data.id} />
+              </div>
+            )}
 
             {activeKey === 'employment' && (
               <Section title="Employment Details" icon="lucide:briefcase">
@@ -249,8 +256,6 @@ export default function EmployeeDetailView({ data, canEdit, editHref, heading, e
             )}
           </div>
         </TabPanel>
-
-        {extra}
       </div>
 
       <DeleteEmployeeDialog

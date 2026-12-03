@@ -2,7 +2,7 @@ import { Controller, useWatch } from 'react-hook-form'
 import Select from '@/components/ui/Select'
 import FormField from '@/components/form/FormField'
 import Input from '@/components/form/Input'
-import PhoneInput from '@/components/form/PhoneInput'
+import PhoneField from '@/pages/employees/form/PhoneField'
 import CountrySelect from '@/components/form/CountrySelect'
 import StateSelect from '@/components/form/StateSelect'
 import GroupLabel from '@/pages/employees/form/Subheading'
@@ -17,7 +17,13 @@ const RELATIONSHIP_OPTIONS = [
 
 // All contact fields are optional on the backend — no `required` flags here.
 // Text fields use register(); selects and the phone field use Controller.
-export default function ContactFields({ register, control, setValue, errors }) {
+export default function ContactFields({ form }) {
+  const {
+    register,
+    control,
+    setValue,
+    formState: { errors },
+  } = form
   const country = useWatch({ control, name: 'contact.country' })
   return (
     <div className="space-y-8">
@@ -84,13 +90,13 @@ export default function ContactFields({ register, control, setValue, errors }) {
               )}
             />
           </FormField>
-          <FormField label="Emergency Contact Phone" error={errors?.contact?.emergencyContactPhone?.message}>
-            <Controller
-              control={control}
-              name="contact.emergencyContactPhone"
-              render={({ field }) => <PhoneInput {...field} defaultCountry={country} />}
-            />
-          </FormField>
+          <PhoneField
+            form={form}
+            name="contact.emergencyContactPhone"
+            label="Emergency Contact Phone"
+            error={errors?.contact?.emergencyContactPhone?.message}
+            defaultCountry={country}
+          />
         </div>
       </div>
     </div>

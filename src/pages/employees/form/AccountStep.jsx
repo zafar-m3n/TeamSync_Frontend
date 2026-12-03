@@ -2,7 +2,7 @@ import { Controller, useWatch } from 'react-hook-form'
 import Select from '@/components/ui/Select'
 import FormField from '@/components/form/FormField'
 import Input from '@/components/form/Input'
-import PhoneInput from '@/components/form/PhoneInput'
+import PhoneField from '@/pages/employees/form/PhoneField'
 import { DateField } from '@/components/form/DatePicker'
 import { DOB_FROM_YEAR, DOB_TO_YEAR, GENDER_OPTIONS } from '@/pages/employees/form/employeeFormSchema'
 import Subheading from '@/pages/employees/form/Subheading'
@@ -118,13 +118,7 @@ export default function AccountStep({ form, mode, employeeCode, roleOptions, rol
               )}
             />
           </FormField>
-          <FormField label="Phone" error={errors.phone?.message}>
-            <Controller
-              control={control}
-              name="phone"
-              render={({ field }) => <PhoneInput {...field} defaultCountry={addressCountry} />}
-            />
-          </FormField>
+          <PhoneField form={form} name="phone" label="Phone" error={errors.phone?.message} defaultCountry={addressCountry} />
         </div>
       </div>
     </section>

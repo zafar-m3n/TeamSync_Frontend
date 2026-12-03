@@ -1,0 +1,120 @@
+/* Phone input — restyles react-international-phone (components/form/PhoneInput.jsx) to match Input and Select. */
+.ts-phone {
+  --react-international-phone-height: calc(var(--control-md) - 2px);
+  --react-international-phone-border-radius: 0;
+  --react-international-phone-border-color: transparent;
+  --react-international-phone-background-color: transparent;
+  --react-international-phone-text-color: var(--color-fg);
+  --react-international-phone-font-size: 0.875rem;
+  --react-international-phone-disabled-background-color: transparent;
+  --react-international-phone-disabled-text-color: var(--color-fg-muted);
+  --react-international-phone-country-selector-background-color-hover: var(--color-surface-hover);
+  --react-international-phone-country-selector-arrow-color: var(--color-fg-subtle);
+  --react-international-phone-disabled-country-selector-arrow-color: var(--color-fg-subtle);
+  --react-international-phone-flag-width: 20px;
+  --react-international-phone-flag-height: 20px;
+  --react-international-phone-dropdown-top: calc(var(--control-md) + 4px);
+  --react-international-phone-dropdown-left: -1px;
+  --react-international-phone-dropdown-item-background-color: var(--color-surface);
+  --react-international-phone-dropdown-item-text-color: var(--color-fg);
+  --react-international-phone-dropdown-item-dial-code-color: var(--color-fg-muted);
+  --react-international-phone-dropdown-item-font-size: 0.875rem;
+  --react-international-phone-dropdown-item-height: 2.25rem;
+  --react-international-phone-dropdown-shadow: var(--shadow-md);
+  --react-international-phone-selected-dropdown-item-background-color: var(--color-surface-hover);
+  --react-international-phone-selected-dropdown-item-text-color: var(--color-fg);
+  --react-international-phone-selected-dropdown-item-dial-code-color: var(--color-fg-muted);
+
+  position: relative;
+  width: 100%;
+  height: var(--control-md);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--duration-fast), box-shadow var(--duration-fast);
+}
+
+.ts-phone:hover {
+  border-color: var(--color-fg-muted);
+}
+
+.ts-phone:focus-within {
+  border-color: var(--color-brand-600);
+  box-shadow: var(--focus-ring);
+}
+
+.ts-phone.ts-phone--invalid,
+.ts-phone.ts-phone--invalid:hover,
+.ts-phone.ts-phone--invalid:focus-within {
+  border-color: var(--color-danger);
+}
+
+.ts-phone:has(.react-international-phone-input--disabled) {
+  border-color: var(--color-line);
+  background-color: var(--color-surface-subtle);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.ts-phone .react-international-phone-country-selector-button {
+  padding: 0 0.25rem 0 0.5rem;
+  border-right: 1px solid var(--color-line);
+  border-radius: calc(var(--radius-md) - 1px) 0 0 calc(var(--radius-md) - 1px);
+}
+
+.ts-phone .react-international-phone-country-selector-button:focus-visible {
+  outline: none;
+  background-color: var(--color-surface-hover);
+}
+
+.ts-phone .react-international-phone-country-selector-button--disabled,
+.ts-phone .react-international-phone-country-selector-button--disabled:hover {
+  background-color: transparent;
+  cursor: not-allowed;
+}
+
+.ts-phone .react-international-phone-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 0.75rem;
+}
+
+.ts-phone .react-international-phone-input::placeholder {
+  color: var(--color-fg-subtle);
+}
+
+.ts-phone .react-international-phone-input--disabled {
+  cursor: not-allowed;
+}
+
+/* Country list: same surface, hover and selected colours as the Select menus. */
+.ts-phone .react-international-phone-country-selector-dropdown {
+  z-index: 70;
+  width: min(20rem, calc(100vw - 2rem));
+  max-height: 16rem;
+  padding: 0.25rem 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  outline: none;
+  scrollbar-width: none;
+}
+
+.ts-phone .react-international-phone-country-selector-dropdown__list-item {
+  padding: 0.5rem 0.75rem;
+  transition: background-color var(--duration-fast);
+}
+
+.ts-phone .react-international-phone-country-selector-dropdown__list-item--selected {
+  background-color: var(--color-brand-50);
+  color: var(--color-brand-700);
+  font-weight: 500;
+}
+
+.ts-phone .react-international-phone-country-selector-dropdown__list-item--selected .react-international-phone-country-selector-dropdown__list-item-dial-code {
+  color: var(--color-brand-700);
+}
+
+.ts-phone .react-international-phone-country-selector-dropdown__list-item--focused:not(.react-international-phone-country-selector-dropdown__list-item--selected) {
+  background-color: var(--color-surface-hover);
+}

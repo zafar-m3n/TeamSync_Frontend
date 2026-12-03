@@ -2,11 +2,11 @@ import { Icon } from '@iconify/react'
 import Table from '@/components/ui/Table'
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
-import Avatar from '@/components/ui/Avatar'
 import Checkbox from '@/components/ui/Checkbox'
 import Pagination from '@/components/ui/Pagination'
 import EmploymentStatusBadge from '@/pages/employees/components/EmploymentStatusBadge'
-import { MobileCard, MobileListState, NameCell, RowActions } from '@/pages/employees/list/EmployeeListParts'
+import { MobileCard, MobileListState, RowActions } from '@/pages/employees/list/EmployeeListParts'
+import PersonCell from '@/components/ui/PersonCell'
 import { LIMIT, allColumns } from '@/pages/employees/list/employeeListConfig'
 import Value from '@/components/ui/Value'
 
@@ -81,7 +81,7 @@ export default function EmployeeTable({ rows, meta, onPageChange, isLoading, isF
                 </td>
               )}
               <td className="px-4 py-2.5">
-                <NameCell name={emp.fullName} />
+                <PersonCell name={emp.fullName} email={emp.user?.email} />
               </td>
               <td className="px-4 py-2.5 tabular-nums text-fg-muted"><Value value={emp.employeeCode} /></td>
               <td className="px-4 py-2.5 text-fg">
@@ -119,16 +119,15 @@ export default function EmployeeTable({ rows, meta, onPageChange, isLoading, isF
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
                   {selection && <SelectBox selection={selection} emp={emp} />}
-                  <Avatar name={emp.fullName} size="md" />
-                  <div className="min-w-0">
-                    <p className="truncate font-medium text-fg"><Value value={emp.fullName} /></p>
-                    <p className="truncate text-xs text-fg-muted"><Value value={emp.employeeCode} /></p>
-                  </div>
+                  <PersonCell name={emp.fullName} email={emp.user?.email} size="md" />
                 </div>
                 <RowActions empId={emp.id} navigate={navigate} onDelete={deleteHandlerFor(emp)} />
               </div>
               <div className="mt-3 space-y-2">
-                <p className="text-sm text-fg"><Value value={emp.designation} /></p>
+                <p className="text-sm text-fg">
+                  <Value value={emp.designation} />
+                  <span className="tabular-nums text-fg-muted"> · <Value value={emp.employeeCode} /></span>
+                </p>
                 {(emp.employmentStatus || emp.department?.name || emp.shift?.name) && (
                   <div className="flex flex-wrap gap-2">
                     <EmploymentStatusBadge status={emp.employmentStatus} />

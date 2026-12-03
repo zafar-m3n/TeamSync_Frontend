@@ -6,7 +6,6 @@ import ErrorState from '@/components/ui/ErrorState'
 import { describeError } from '@/lib/errors'
 import EmployeeDetailView from '@/pages/employees/components/EmployeeDetailView'
 import EmployeeDetailSkeleton from '@/pages/employees/components/EmployeeDetailSkeleton'
-import EmployeeLeaveBalances from '@/pages/employees/components/EmployeeLeaveBalances'
 import { canViewLeaveBalance } from '@/pages/employees/utils/leaveBalanceAccess'
 
 export default function EmployeeDetailPage() {
@@ -39,7 +38,7 @@ export default function EmployeeDetailPage() {
       data={data}
       canEdit={canEdit}
       editHref={editHref}
-      extra={showBalances && <EmployeeLeaveBalances employeeId={data.id} />}
+      showBalances={showBalances}
     />
   )
 }

@@ -1,67 +1,62 @@
-import { forwardRef, useState } from 'react'
-import Select from '@/components/ui/Select'
-import Input from '@/components/form/Input'
-import { FieldContext, useFieldProps } from '@/components/form/fieldContext'
-import { DEFAULT_PHONE_COUNTRY, DIAL_CODE_OPTIONS, isCountryCode, splitPhone, toE164 } from '@/lib/location'
+import { forwardRef, useCallback, useEffect, useRef } from 'react'
+import clsx from 'clsx'
+import { PhoneInput as IntlPhoneInput } from 'react-international-phone'
+import 'react-international-phone/style.css'
+import '@/styles/phone-input.css'
+import { useFieldProps } from '@/components/form/fieldContext'
+import { DEFAULT_PHONE_COUNTRY } from '@/lib/phone'
+import { isCountryCode } from '@/lib/location'
 
-const formatDialOption = (option, { context }) => (context === 'value' ? `${option.value} ${option.dial}` : option.label)
-
-// Dial-code picker plus number. `value` / `onChange` carry E.164 ('' when empty).
+// Country picker plus number. `value` / `onChange` carry E.164 ('' when empty).
 const PhoneInput = forwardRef(function PhoneInput(
-  { value, onChange, onBlur, defaultCountry, disabled, placeholder = 'Phone number', ...props },
+  { value, onChange, onBlur, defaultCountry, disabled, placeholder = 'Phone number', name, ...props },
   ref,
 ) {
   const field = useFieldProps(props)
-  const fallback = isCountryCode(defaultCountry) ? defaultCountry : DEFAULT_PHONE_COUNTRY
-  const [parts, setParts] = useState(() => splitPhone(value, fallback))
-  const [seen, setSeen] = useState({ value, fallback })
+  const fallback = (isCountryCode(defaultCountry) ? defaultCountry : DEFAULT_PHONE_COUNTRY).toLowerCase()
+  const inputRef = useRef(null)
 
-  // Follow outside changes: a form reset, or the default country while no number is typed.
-  if (seen.value !== value || seen.fallback !== fallback) {
-    setSeen({ value, fallback })
-    if (value !== toE164(parts.country, parts.national)) {
-      setParts(splitPhone(value, fallback))
-    } else if (!parts.national && seen.fallback !== fallback) {
-      setParts({ country: fallback, national: '' })
-    }
-  }
+  const setRefs = useCallback(
+    (node) => {
+      inputRef.current = node
+      if (typeof ref === 'function') ref(node)
+      else if (ref) ref.current = node
+    },
+    [ref],
+  )
 
-  const update = (next) => {
-    const e164 = toE164(next.country, next.national)
-    setParts(next)
-    setSeen({ value: e164, fallback })
-    onChange?.(e164)
+  // While no number is typed, the picker follows changes to the default country.
+  const seenFallback = useRef(fallback)
+  useEffect(() => {
+    if (seenFallback.current === fallback) return
+    seenFallback.current = fallback
+    if (!value) inputRef.current?.setCountry(fallback, { focusOnInput: false })
+  }, [fallback, value])
+
+  const handleChange = (phone, { country }) => {
+    const digits = phone.replace(/\D/g, '')
+    const next = !digits || digits === country.dialCode ? '' : phone
+    if (next !== (value ?? '')) onChange?.(next)
   }
 
   return (
-    <div className="flex gap-2">
-      {/* The label belongs to the number field, so the picker opts out of the FormField wiring. */}
-      <FieldContext.Provider value={null}>
-        <div className="w-32 shrink-0">
-          <Select
-            aria-label="Dial code"
-            options={DIAL_CODE_OPTIONS}
-            value={DIAL_CODE_OPTIONS.find((o) => o.value === parts.country) ?? null}
-            formatOptionLabel={formatDialOption}
-            onChange={(opt) => opt && update({ ...parts, country: opt.value })}
-            invalid={field.invalid || undefined}
-            isDisabled={disabled}
-          />
-        </div>
-      </FieldContext.Provider>
-      <Input
-        ref={ref}
-        type="tel"
-        inputMode="tel"
-        autoComplete="tel-national"
-        placeholder={placeholder}
-        disabled={disabled}
-        value={parts.national}
-        onChange={(e) => update({ ...parts, national: e.target.value })}
-        onBlur={onBlur}
-        className="min-w-0 flex-1"
-      />
-    </div>
+    <IntlPhoneInput
+      ref={setRefs}
+      className={clsx('ts-phone', field.invalid && 'ts-phone--invalid')}
+      defaultCountry={fallback}
+      value={value ?? ''}
+      onChange={handleChange}
+      onBlur={onBlur}
+      disabled={disabled}
+      name={name}
+      placeholder={placeholder}
+      inputProps={{
+        id: field.id,
+        autoComplete: 'tel',
+        'aria-invalid': field.invalid || undefined,
+        'aria-describedby': field.describedBy,
+      }}
+    />
   )
 })
 

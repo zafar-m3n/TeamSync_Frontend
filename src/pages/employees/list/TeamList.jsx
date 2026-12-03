@@ -3,7 +3,8 @@ import Table from '@/components/ui/Table'
 import Badge from '@/components/ui/Badge'
 import Avatar from '@/components/ui/Avatar'
 import { useMyTeam } from '@/hooks/useMyTeam'
-import { MobileCard, MobileListState, NameCell } from '@/pages/employees/list/EmployeeListParts'
+import { MobileCard, MobileListState } from '@/pages/employees/list/EmployeeListParts'
+import PersonCell from '@/components/ui/PersonCell'
 import Value from '@/components/ui/Value'
 
 const EMPTY_MESSAGE = 'No direct reports yet'
@@ -39,7 +40,7 @@ export default function TeamList() {
               className="cursor-pointer border-b border-line transition-colors duration-(--duration-fast) last:border-0 hover:bg-surface-subtle"
             >
               <td className="px-4 py-2.5">
-                <NameCell name={emp.fullName} />
+                <PersonCell name={emp.fullName} />
               </td>
               <td className="px-4 py-2.5 text-fg">
                 {emp.department?.name ? <Badge tone="neutral">{emp.department.name}</Badge> : <Value />}
